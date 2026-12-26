@@ -6,154 +6,96 @@
   <title>SkebUp</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link rel="stylesheet" href="style.css?v=6" />
 </head>
 <body>
-
   <div id="splashScreen" class="splash-screen">
     <div class="splash-content">
       <div class="splash-title">SkebUp</div>
-      <div class="loader-track">
-        <div id="loaderBar" class="loader-bar"></div>
-      </div>
+      <div class="loader-track"><div id="loaderBar" class="loader-bar"></div></div>
       <p id="splashStatus" class="splash-status">Загрузка...</p>
     </div>
   </div>
-
   <div id="app" class="app hidden">
-
-    <!-- ВЕРХНЯЯ ПАНЕЛЬ (только Главная и Игры) -->
     <header id="mainTopbar" class="topbar">
       <div class="brand" onclick="switchTab('home')">SkebUp</div>
-
-      <div class="online-pill" title="Реальный онлайн">
-        <span class="online-dot"></span>
-        <span id="onlineCount">1</span>
-      </div>
-
+      <div class="online-pill"><span class="online-dot"></span><span id="onlineCount">1</span></div>
       <div class="wallet-pill">
-        <span id="balance">0.00</span>
-        <span class="currency-tag">₽</span>
-        <button type="button" id="plusBtn" class="add-btn">+</button>
+        <span id="balance">0.00</span><span class="currency-tag">₽</span>
+        <button type="button" class="add-btn">+</button>
       </div>
-
       <div class="user-pill" onclick="switchTab('profile')">
         <span id="userName" class="user-name">@user</span>
-        <div class="avatar-wrap">
-          <img id="userAvatar" src="" alt="" class="hidden" />
-          <span id="userInitial">U</span>
-        </div>
+        <div class="avatar-wrap"><img id="userAvatar" src="" class="hidden" /><span id="userInitial">U</span></div>
       </div>
     </header>
-
-    <!-- ПУСТАЯ ГЛАВНАЯ -->
-    <main id="tab-home" class="tab-content active"></main>
-
-    <!-- ПУСТЫЕ ИГРЫ -->
+    <main id="tab-home" class="tab-content active">
+      <div class="section-bar"><h2>Кейсы SkebUp</h2><span class="section-badge">50 наборов</span></div>
+      <div id="casesGrid" class="cases-grid"></div>
+    </main>
     <section id="tab-games" class="tab-content"></section>
-
-    <!-- ПРОФИЛЬ -->
     <section id="tab-profile" class="tab-content">
-      <!-- Блок 1: Аватарка, ник, ID -->
       <div class="profile-header-card">
-        <div class="avatar-wrap profile-avatar">
-          <img id="profileAvatar" src="" alt="" class="hidden" />
-          <span id="profileInitial">U</span>
-        </div>
+        <div class="avatar-wrap profile-avatar"><img id="profileAvatar" src="" class="hidden" /><span id="profileInitial">U</span></div>
         <div class="profile-meta">
           <div id="profileNick" class="profile-nick">@user</div>
           <div id="profileId" class="profile-id">ID: 000000</div>
         </div>
       </div>
-
-      <!-- Блок 2: Пополнить и Вывести в 1 строку -->
       <div class="profile-dual-row">
-        <button type="button" class="action-tile primary-tile">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M12 5v14M5 12h14"/>
-          </svg>
-          <span>Пополнить</span>
-        </button>
-        <button type="button" class="action-tile">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M12 19V5M5 12l7-7 7 7"/>
-          </svg>
-          <span>Вывести</span>
-        </button>
+        <button type="button" class="action-tile primary-tile">+ Пополнить</button>
+        <button type="button" class="action-tile">↑ Вывести</button>
       </div>
-
-      <!-- Блок 3: Инвентарь -->
-      <button type="button" class="menu-row-btn">
-        <div class="menu-row-left">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/>
-            <path d="M3 8l9 5 9-5M12 13v8"/>
-          </svg>
-          <span>Инвентарь</span>
-        </div>
-        <span class="chevron">›</span>
+      <button type="button" class="menu-row-btn" onclick="openInventory()">
+        <span>Инвентарь</span><span class="chevron">›</span>
       </button>
-
-      <!-- Блок 4: Промокод -->
       <button type="button" class="menu-row-btn">
-        <div class="menu-row-left">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7"/>
-            <path d="M2 7h20v5H2zM12 22V7"/>
-          </svg>
-          <span>Промокод</span>
-        </div>
-        <span class="chevron">›</span>
+        <span>Промокод</span><span class="chevron">›</span>
       </button>
-
-      <!-- Блок 5: Статистика -->
       <div class="stats-card">
-        <div class="stat-line">
-          <span>Сколько всего было пополнено:</span>
-          <strong id="statDeposited">0.00 ₽</strong>
-        </div>
-        <div class="stat-line">
-          <span>Сколько всего было выведено:</span>
-          <strong id="statWithdrawn">0.00 ₽</strong>
-        </div>
-        <div class="stat-line">
-          <span>Сколько всего было проиграно в играх:</span>
-          <strong id="statLost">0.00 ₽</strong>
-        </div>
-        <div class="stat-line">
-          <span>Сколько всего потрачено на кейсы:</span>
-          <strong id="statCases">0.00 ₽</strong>
-        </div>
+        <div class="stat-line"><span>Сколько всего было пополнено:</span><strong id="statDeposited">0.00 ₽</strong></div>
+        <div class="stat-line"><span>Сколько всего было выведено:</span><strong id="statWithdrawn">0.00 ₽</strong></div>
+        <div class="stat-line"><span>Сколько всего было проиграно в играх:</span><strong id="statLost">0.00 ₽</strong></div>
+        <div class="stat-line"><span>Сколько всего потрачено на кейсы:</span><strong id="statCases">0.00 ₽</strong></div>
       </div>
     </section>
-
-    <!-- НИЖНЯЯ НАВИГАЦИЯ -->
+    <section id="tab-inventory" class="tab-content">
+      <div class="inv-topbar">
+        <button type="button" class="back-btn" onclick="switchTab('profile')">← Обратно</button>
+        <h2>Инвентарь</h2>
+        <div style="width:68px"></div>
+      </div>
+      <div class="inv-tabs">
+        <button type="button" id="catGiftBtn" class="inv-cat-btn active" onclick="setInvCategory('gift')">Обычные подарки</button>
+        <button type="button" id="catNftBtn" class="inv-cat-btn" onclick="setInvCategory('nft')">NFT</button>
+      </div>
+      <button type="button" id="sellAllNftsBtn" class="sell-all-btn hidden" onclick="sellAllNfts()">
+        Продать все NFT (<span id="sellAllSum">0</span> ₽)
+      </button>
+      <div id="inventoryGrid" class="inv-grid"></div>
+    </section>
+    <div id="caseModal" class="modal-backdrop hidden">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <div><h3 id="modalCaseTitle">Кейс</h3><span id="modalCaseSubtitle" class="modal-sub"></span></div>
+          <button type="button" class="close-modal-btn" onclick="closeCaseModal()">✕</button>
+        </div>
+        <div class="roulette-box"><div class="roulette-pointer"></div><div id="rouletteTrack" class="roulette-track"></div></div>
+        <div id="dropResultBanner" class="drop-result hidden"></div>
+        <button type="button" id="spinCaseBtn" class="primary-action-btn" onclick="spinCurrentCase()">
+          Открыть за <span id="modalCasePrice">0</span> ₽
+        </button>
+        <div class="drops-preview-title">Содержимое кейса:</div>
+        <div id="modalDropsList" class="drops-preview-grid"></div>
+      </div>
+    </div>
     <nav class="bottom-nav">
-      <button class="nav-item active" data-tab="home" onclick="switchTab('home')">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/>
-        </svg>
-        <span>Главная</span>
-      </button>
-      <button class="nav-item" data-tab="games" onclick="switchTab('games')">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <rect x="3" y="3" width="18" height="18" rx="4"/>
-          <circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/>
-          <circle cx="15.5" cy="15.5" r="1.5" fill="currentColor"/>
-        </svg>
-        <span>Игры</span>
-      </button>
-      <button class="nav-item" data-tab="profile" onclick="switchTab('profile')">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="8" r="4"/>
-          <path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/>
-        </svg>
-        <span>Профиль</span>
-      </button>
+      <button class="nav-item active" data-tab="home" onclick="switchTab('home')"><span>Главная</span></button>
+      <button class="nav-item" data-tab="games" onclick="switchTab('games')"><span>Игры</span></button>
+      <button class="nav-item" data-tab="profile" onclick="switchTab('profile')"><span>Профиль</span></button>
     </nav>
-
   </div>
-
-  <script src="app.js?v=4"></script>
+  <div id="toast" class="toast hidden"></div>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
