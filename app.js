@@ -19,21 +19,11 @@ let caseMult = 1;
 let turboMode = false;
 let isSpinning = false;
 
-// Прорисованные SVG-картинки кейсов и призов (без эмодзи)
 function renderCaseArt(idx, hasNft) {
-  const palettes = [
-    ['#2563eb','#1e3a8a'],['#059669','#064e3b'],['#7c3aed','#4c1d95'],
-    ['#d97706','#78350f'],['#dc2626','#7f1d1d'],['#0891b2','#164e63']
-  ];
-  const [c1, c2] = palettes[idx % palettes.length];
+  const pals = [['#2563eb','#1e3a8a'],['#059669','#064e3b'],['#7c3aed','#4c1d95'],['#d97706','#78350f'],['#dc2626','#7f1d1d'],['#0891b2','#164e63']];
+  const [c1, c2] = pals[idx % pals.length];
   const badge = hasNft ? '#fbbf24' : '#93c5fd';
-  return `<svg width="64" height="54" viewBox="0 0 64 54" fill="none">
-    <rect x="6" y="14" width="52" height="34" rx="8" fill="${c2}" stroke="${c1}" stroke-width="2"/>
-    <path d="M6 22C6 17.5 9.5 14 14 14H50C54.5 14 58 17.5 58 22V26H6V22Z" fill="${c1}"/>
-    <rect x="25" y="21" width="14" height="10" rx="3" fill="#0f1115" stroke="${badge}" stroke-width="1.8"/>
-    <circle cx="32" cy="26" r="2" fill="${badge}"/>
-    <path d="M22 14V10C22 8.3 23.3 7 25 7H39C40.7 7 42 8.3 42 10V14" stroke="${c1}" stroke-width="2.2"/>
-  </svg>`;
+  return `<svg width="64" height="54" viewBox="0 0 64 54" fill="none"><rect x="6" y="14" width="52" height="34" rx="8" fill="${c2}" stroke="${c1}" stroke-width="2"/><path d="M6 22C6 17.5 9.5 14 14 14H50C54.5 14 58 17.5 58 22V26H6V22Z" fill="${c1}"/><rect x="25" y="21" width="14" height="10" rx="3" fill="#0f1115" stroke="${badge}" stroke-width="1.8"/><circle cx="32" cy="26" r="2" fill="${badge}"/><path d="M22 14V10C22 8.3 23.3 7 25 7H39C40.7 7 42 8.3 42 10V14" stroke="${c1}" stroke-width="2.2"/></svg>`;
 }
 
 function renderItemSvg(key, size = 26) {
@@ -42,38 +32,23 @@ function renderItemSvg(key, size = 26) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-3-5-3-5 0s5 0 5 0zm0 0c2-3 5-3 5 0s-5 0-5 0z"/></svg>`;
 }
 
-// Реальные цены обычных подарков TG (в рублях по курсу Stars)
 const REAL_GIFTS = [
-  { name: 'Сердце TG (15⭐)', value: 23 },
-  { name: 'Мишка TG (15⭐)', value: 23 },
-  { name: 'Подарок TG (25⭐)', value: 38 },
-  { name: 'Роза TG (25⭐)', value: 38 },
-  { name: 'Торт TG (50⭐)', value: 75 },
-  { name: 'Букет TG (50⭐)', value: 75 },
-  { name: 'Ракета TG (50⭐)', value: 75 },
-  { name: 'Кубок TG (100⭐)', value: 150 },
-  { name: 'Кольцо TG (100⭐)', value: 150 },
-  { name: 'Алмаз TG (100⭐)', value: 150 }
+  { name: 'Сердце TG (15⭐)', value: 23 }, { name: 'Мишка TG (15⭐)', value: 23 },
+  { name: 'Подарок TG (25⭐)', value: 38 }, { name: 'Роза TG (25⭐)', value: 38 },
+  { name: 'Торт TG (50⭐)', value: 75 }, { name: 'Букет TG (50⭐)', value: 75 },
+  { name: 'Ракета TG (50⭐)', value: 75 }, { name: 'Кубок TG (100⭐)', value: 150 },
+  { name: 'Кольцо TG (100⭐)', value: 150 }, { name: 'Алмаз TG (100⭐)', value: 150 }
 ];
 
-// Минимальные floor-цены реальных Telegram NFT
 const REAL_NFTS = [
-  { name: 'Lol Pop NFT', value: 320 },
-  { name: 'Homemade Cake NFT', value: 410 },
-  { name: 'Cookie Heart NFT', value: 480 },
-  { name: 'B-Day Candle NFT', value: 550 },
-  { name: 'Desk Calendar NFT', value: 690 },
-  { name: 'Lunar Snake NFT', value: 850 },
-  { name: 'Star Notepad NFT', value: 1150 },
-  { name: 'Skull Flower NFT', value: 1650 },
-  { name: 'Vintage Cigar NFT', value: 2400 },
-  { name: 'Magic Potion NFT', value: 3100 },
-  { name: 'Signet Ring NFT', value: 4200 },
-  { name: 'Swiss Watch NFT', value: 5800 },
-  { name: 'Astral Shard NFT', value: 7900 },
-  { name: 'Precious Peach NFT', value: 11500 },
-  { name: 'Durov Cap NFT', value: 19500 },
-  { name: 'Plush Pepe NFT', value: 48000 }
+  { name: 'Lol Pop NFT', value: 320 }, { name: 'Homemade Cake NFT', value: 410 },
+  { name: 'Cookie Heart NFT', value: 480 }, { name: 'B-Day Candle NFT', value: 550 },
+  { name: 'Desk Calendar NFT', value: 690 }, { name: 'Lunar Snake NFT', value: 850 },
+  { name: 'Star Notepad NFT', value: 1150 }, { name: 'Skull Flower NFT', value: 1650 },
+  { name: 'Vintage Cigar NFT', value: 2400 }, { name: 'Magic Potion NFT', value: 3100 },
+  { name: 'Signet Ring NFT', value: 4200 }, { name: 'Swiss Watch NFT', value: 5800 },
+  { name: 'Astral Shard NFT', value: 7900 }, { name: 'Precious Peach NFT', value: 11500 },
+  { name: 'Durov Cap NFT', value: 19500 }, { name: 'Plush Pepe NFT', value: 48000 }
 ];
 
 const CASE_PRICES = [
@@ -90,25 +65,21 @@ const CASE_NAMES = [
   'Фантом','Мираж','Зенит','Апекс','Синдикат','Магнат','Империя','Легенда','Абсолют','SkebUp Elite'
 ];
 
-// Формирование 50 кейсов с жестким анти-окупом (~92% не окуп)
 const CASES_DATA = CASE_PRICES.map((price, idx) => {
   const hasNft = idx >= 18;
   const s1 = Math.max(2, Math.round(price * 0.15));
   const s2 = Math.max(4, Math.round(price * 0.30));
   const s3 = Math.max(6, Math.round(price * 0.48));
-
   const cheapGifts = REAL_GIFTS.filter(g => g.value < price * 0.85);
   const gLow = cheapGifts[idx % cheapGifts.length] || REAL_GIFTS[0];
   const gMid = cheapGifts[(idx + 2) % cheapGifts.length] || REAL_GIFTS[1];
   const gHigh = REAL_GIFTS.find(g => g.value > price) || REAL_GIFTS[REAL_GIFTS.length - 1];
-
   const drops = [
     { name: `${Math.max(1, Math.round(s1 / 1.5))} Stars`, type: 'stars', icon: 'stars', value: s1, weight: 46 },
     { name: `${Math.max(2, Math.round(s2 / 1.5))} Stars`, type: 'stars', icon: 'stars', value: s2, weight: 28 },
     { name: gLow.name, type: 'gift', icon: 'gift', value: gLow.value, weight: 12 },
     { name: `${Math.max(3, Math.round(s3 / 1.5))} Stars`, type: 'stars', icon: 'stars', value: s3, weight: 7 }
   ];
-
   if (!hasNft) {
     drops.push({ name: gMid.name, type: 'gift', icon: 'gift', value: gMid.value, weight: 4.5 });
     drops.push({ name: gHigh.name, type: 'gift', icon: 'gift', value: gHigh.value, weight: 2.5 });
@@ -119,21 +90,17 @@ const CASES_DATA = CASE_PRICES.map((price, idx) => {
     drops.push({ name: n1.name, type: 'nft', icon: 'nft', value: n1.value, weight: 5.2 });
     drops.push({ name: n2.name, type: 'nft', icon: 'nft', value: n2.value, weight: 1.8 });
   }
-
   return { id: idx + 1, idx, title: `Кейс #${idx + 1} • ${CASE_NAMES[idx]}`, price, hasNft, drops };
 });
-
 function showToast(m) {
   const t = document.getElementById('toast');
   t.textContent = m; t.classList.remove('hidden');
   clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.add('hidden'), 2400);
 }
-
 function updateBalanceDisplay(b) {
   currentBalance = Number(b) || 0;
   document.getElementById('balance').textContent = currentBalance.toFixed(2);
 }
-
 function updateUserStatsUI(u) {
   updateBalanceDisplay(u.balance);
   document.getElementById('statDeposited').textContent = (Number(u.total_deposited) || 0).toFixed(2) + ' ₽';
@@ -141,7 +108,6 @@ function updateUserStatsUI(u) {
   document.getElementById('statLost').textContent = (Number(u.total_lost) || 0).toFixed(2) + ' ₽';
   document.getElementById('statCases').textContent = (Number(u.total_cases_spent) || 0).toFixed(2) + ' ₽';
 }
-
 function switchTab(tab) {
   document.querySelectorAll('.tab-content').forEach(e => e.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(e => e.classList.remove('active'));
@@ -150,7 +116,6 @@ function switchTab(tab) {
   document.querySelector(`.nav-item[data-tab="${nt}"]`)?.classList.add('active');
   document.getElementById('mainTopbar').classList.toggle('hidden', !(tab === 'home' || tab === 'games'));
 }
-
 function renderCasesGrid() {
   document.getElementById('casesGrid').innerHTML = CASES_DATA.map(c => `
     <div class="case-card" onclick="openCaseModal(${c.id})">
@@ -160,7 +125,6 @@ function renderCasesGrid() {
       <div class="case-price-pill">${c.price} ₽</div>
     </div>`).join('');
 }
-
 function setCaseMult(m) {
   if (isSpinning) return;
   caseMult = m;
@@ -169,21 +133,18 @@ function setCaseMult(m) {
   if (activeCase) document.getElementById('modalCasePrice').textContent = (activeCase.price * m);
   buildMultiRoulettes(activeCase.drops, []);
 }
-
 function toggleTurbo() {
   turboMode = !turboMode;
   document.getElementById('turboBtn').classList.toggle('active', turboMode);
 }
-
 function buildMultiRoulettes(drops, wonList) {
   const cont = document.getElementById('roulettesContainer');
   let html = '';
   for (let r = 0; r < caseMult; r++) {
     const winItem = wonList[r] || null;
-    const winIdx = 28;
     let itemsHtml = '';
     for (let i = 0; i < 36; i++) {
-      const it = (i === winIdx && winItem) ? winItem : drops[Math.floor(Math.random() * drops.length)];
+      const it = (i === 28 && winItem) ? winItem : drops[Math.floor(Math.random() * drops.length)];
       itemsHtml += `<div class="r-item ${it.type === 'nft' ? 'nft' : ''}">${renderItemSvg(it.icon, 22)}<small>${it.name}</small></div>`;
     }
     html += `<div class="roulette-box"><div class="roulette-pointer"></div><div class="roulette-track" id="rTrack_${r}">${itemsHtml}</div></div>`;
@@ -195,7 +156,7 @@ function openCaseModal(id) {
   activeCase = CASES_DATA.find(c => c.id === id);
   if (!activeCase) return;
   document.getElementById('modalCaseTitle').textContent = activeCase.title;
-  document.getElementById('modalCaseSubtitle').textContent = activeCase.hasNft ? 'Stars, реальные подарки TG и NFT' : 'Только Stars и реальные подарки TG';
+  document.getElementById('modalCaseSubtitle').textContent = activeCase.hasNft ? 'Stars, подарки TG и NFT' : 'Только Stars и подарки TG';
   document.getElementById('spinCountLabel').textContent = caseMult;
   document.getElementById('modalCasePrice').textContent = activeCase.price * caseMult;
   document.getElementById('dropResultBanner').classList.add('hidden');
@@ -206,56 +167,42 @@ function openCaseModal(id) {
   ).join('');
   document.getElementById('caseModal').classList.remove('hidden');
 }
-
 function closeCaseModal() { if (!isSpinning) document.getElementById('caseModal').classList.add('hidden'); }
-
 function pickOneDrop(drops) {
   const tot = drops.reduce((s, d) => s + d.weight, 0);
   let r = Math.random() * tot;
   for (const d of drops) { if (r < d.weight) return d; r -= d.weight; }
   return drops[0];
 }
-
 async function spinCurrentCase() {
   if (!activeCase || isSpinning) return;
   const totalCost = activeCase.price * caseMult;
-  if (currentBalance < totalCost) return showToast('Недостаточно средств на балансе');
+  if (currentBalance < totalCost) return showToast('Недостаточно средств');
   isSpinning = true;
   const btn = document.getElementById('spinCaseBtn');
   const ban = document.getElementById('dropResultBanner');
   btn.disabled = true; ban.classList.add('hidden');
-
   const wonList = [];
   for (let i = 0; i < caseMult; i++) wonList.push(pickOneDrop(activeCase.drops));
   buildMultiRoulettes(activeCase.drops, wonList);
-
-  const { data, error } = await sb.rpc('open_cases_batch', {
-    p_tg_id: tgUser.id, p_total_cost: totalCost, p_drops: wonList
-  });
-  if (error || data?.error) { showToast(data?.error || 'Ошибка открытия'); isSpinning = false; btn.disabled = false; return; }
-
+  const { data, error } = await sb.rpc('open_cases_batch', { p_tg_id: tgUser.id, p_total_cost: totalCost, p_drops: wonList });
+  if (error || data?.error) { showToast(data?.error || 'Ошибка'); isSpinning = false; btn.disabled = false; return; }
   const spinSec = turboMode ? 1.1 : 3.3;
-  const winIdx = 28;
   requestAnimationFrame(() => {
     for (let r = 0; r < caseMult; r++) {
       const tr = document.getElementById(`rTrack_${r}`);
-      if (tr) {
-        tr.style.transition = `transform ${spinSec}s cubic-bezier(0.12, 0.85, 0.22, 1)`;
-        tr.style.transform = `translateX(-${winIdx * 78 + 36}px)`;
-      }
+      if (tr) { tr.style.transition = `transform ${spinSec}s cubic-bezier(0.12, 0.85, 0.22, 1)`; tr.style.transform = `translateX(-${28 * 78 + 36}px)`; }
     }
   });
-
   setTimeout(() => {
     updateBalanceDisplay(data.balance);
     if (data.total_cases_spent !== undefined) document.getElementById('statCases').textContent = Number(data.total_cases_spent).toFixed(2) + ' ₽';
-    const totalWonVal = wonList.reduce((s, x) => s + x.value, 0);
-    ban.textContent = `Выпало (${caseMult} шт.) на сумму ${totalWonVal} ₽`;
+    const sum = wonList.reduce((s, x) => s + x.value, 0);
+    ban.textContent = `Выпало (${caseMult} шт.) на сумму ${sum} ₽`;
     ban.classList.remove('hidden');
     isSpinning = false; btn.disabled = false;
   }, spinSec * 1000 + 120);
 }
-
 async function openInventory() { switchTab('inventory'); await loadInventory(); }
 function setInvCategory(c) {
   currentInvCategory = c;
@@ -274,7 +221,6 @@ function renderInventory() {
     document.getElementById('sellAllSum').textContent = nfts.reduce((a, b) => a + Number(b.sell_price), 0).toFixed(0);
     sellAllBtn.classList.remove('hidden');
   } else sellAllBtn.classList.add('hidden');
-
   const list = inventoryItems.filter(i => i.item_type === currentInvCategory);
   document.getElementById('inventoryGrid').innerHTML = list.length ? list.map(it => `
     <div class="inv-card ${it.item_type === 'nft' ? 'nft-card' : ''}">
@@ -290,8 +236,12 @@ async function sellAllNfts() {
   const { data } = await sb.rpc('sell_all_nfts', { p_tg_id: tgUser.id });
   if (data?.balance !== undefined) { updateBalanceDisplay(data.balance); inventoryItems = inventoryItems.filter(i => i.item_type !== 'nft'); renderInventory(); showToast('Все NFT проданы!'); }
 }
-
+function hideSplash() {
+  document.getElementById('splashScreen').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+}
 async function boot() {
+  setTimeout(hideSplash, 1500);
   const name = tgUser.username ? '@' + tgUser.username : tgUser.first_name;
   const init = (tgUser.first_name || 'U')[0].toUpperCase();
   document.getElementById('userName').textContent = name; document.getElementById('profileNick').textContent = name;
@@ -302,14 +252,15 @@ async function boot() {
     ['userInitial','profileInitial'].forEach(id => document.getElementById(id).classList.add('hidden'));
   }
   renderCasesGrid();
-  const room = sb.channel('skebup-online', { config: { presence: { key: tgUser.id + '_' + Math.random().toString(36).slice(2,6) } } });
-  room.on('presence', { event: 'sync' }, () => { document.getElementById('onlineCount').textContent = Math.max(1, Object.keys(room.presenceState()).length); })
-      .subscribe(async s => { if (s === 'SUBSCRIBED') await room.track({ t: Date.now() }); });
-
   document.getElementById('loaderBar').style.width = '50%';
-  const { data } = await sb.rpc('auth_user', { p_tg_id: tgUser.id, p_username: tgUser.username || tgUser.first_name, p_first_name: tgUser.first_name });
-  if (data) updateUserStatsUI(data);
+  try {
+    const room = sb.channel('skebup-online', { config: { presence: { key: tgUser.id + '_' + Math.random().toString(36).slice(2,6) } } });
+    room.on('presence', { event: 'sync' }, () => { document.getElementById('onlineCount').textContent = Math.max(1, Object.keys(room.presenceState()).length); })
+        .subscribe(async s => { if (s === 'SUBSCRIBED') await room.track({ t: Date.now() }); });
+    const { data } = await sb.rpc('auth_user', { p_tg_id: tgUser.id, p_username: tgUser.username || tgUser.first_name, p_first_name: tgUser.first_name });
+    if (data) updateUserStatsUI(data);
+  } catch (e) {}
   document.getElementById('loaderBar').style.width = '100%';
-  setTimeout(() => { document.getElementById('splashScreen').classList.add('hidden'); document.getElementById('app').classList.remove('hidden'); }, 400);
+  setTimeout(hideSplash, 400);
 }
 boot();
