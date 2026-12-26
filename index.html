@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SkebUp</title>
+  <script src="https://telegram.org"></script>
+  <script src="https://jsdelivr.net"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div id="splashScreen" class="splash-screen">
+    <div class="splash-content">
+      <div class="splash-logo">
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+          <rect width="48" height="48" rx="14" fill="#2563EB"/>
+          <path d="M16 28L24 16L32 28H26V34H22V28H16Z" fill="white"/>
+        </svg>
+        <span class="splash-title">SkebUp</span>
+      </div>
+      <div class="loader-track">
+        <div id="loaderBar" class="loader-bar"></div>
+      </div>
+      <p id="splashStatus" class="splash-status">Подключение к Telegram...</p>
+    </div>
+  </div>
+
+  <div id="app" class="app hidden">
+
+    <header class="topbar">
+      <div class="top-left">
+        <div class="brand" onclick="switchTab('home')">
+          <svg width="24" height="24" viewBox="0 0 48 48" fill="none">
+            <rect width="48" height="48" rx="12" fill="#2563EB"/>
+            <path d="M16 28L24 16L32 28H26V34H22V28H16Z" fill="white"/>
+          </svg>
+          <span class="brand-name">SkebUp</span>
+        </div>
+        <div class="online-pill">
+          <span class="online-dot"></span>
+          <span id="onlineCount">142</span>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <div class="wallet-pill">
+          <span id="balance">0.00</span>
+          <span class="currency-tag">RUB</span>
+          <button id="bonusBtn" class="add-btn">+</button>
+        </div>
+        <div class="user-pill" onclick="switchTab('profile')">
+          <span id="userName" class="user-name">Игрок</span>
+          <div class="avatar-wrap">
+            <img id="userAvatar" src="" alt="" class="hidden" />
+            <span id="userInitial">U</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="tab-home" class="tab-content active">
+      <div class="hero-banner">
+        <div class="hero-text">
+          <span class="hero-tag">ОФИЦИАЛЬНЫЙ MINI APP</span>
+          <h2>Добро пожаловать в SkebUp</h2>
+          <p>Мгновенные игры с проверкой честности и автоматическим входом через Telegram.</p>
+        </div>
+        <button class="primary-btn" onclick="openGame('dice')">Играть в Dice</button>
+      </div>
+
+      <div class="section-head">
+        <h3>Режимы игры</h3>
+        <span class="section-sub">Выбери режим</span>
+      </div>
+
+      <div class="games-grid">
+        <div class="game-card active-game" onclick="openGame('dice')">
+          <div class="game-icon blue">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="4"/>
+              <circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/>
+              <circle cx="15.5" cy="15.5" r="1.5" fill="currentColor"/>
+              <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+            </svg>
+          </div>
+          <div class="game-info">
+            <h4>Dice</h4>
+            <p>Больше / Меньше • до 19.6x</p>
+          </div>
+          <span class="status-badge live">Доступно</span>
+        </div>
+
+        <div class="game-card soon-game" onclick="showToast('Режим Crash добавим следующим!')">
+          <div class="game-icon gray">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 17l6-6 4 4 8-8"/>
+              <path d="M17 7h4v4"/>
+            </svg>
+          </div>
+          <div class="game-info">
+            <h4>Crash</h4>
+            <p>Успей забрать икс</p>
+          </div>
+          <span class="status-badge soon">Скоро</span>
+        </div>
+
+        <div class="game-card soon-game" onclick="showToast('Режим Mines добавим следующим!')">
+          <div class="game-icon gray">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
+          </div>
+          <div class="game-info">
+            <h4>Mines</h4>
+            <p>Поле с кристаллами</p>
+          </div>
+          <span class="status-badge soon">Скоро</span>
+        </div>
+
+        <div class="game-card soon-game" onclick="showToast('Кейсы добавим следующим!')">
+          <div class="game-icon gray">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/>
+              <path d="M3 8l9 5 9-5"/>
+              <path d="M12 13v8"/>
+            </svg>
+          </div>
+          <div class="game-info">
+            <h4>Cases</h4>
+            <p>Открытие наборов</p>
+          </div>
+          <span class="status-badge soon">Скоро</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h3>Последние ставки</h3>
+        </div>
+        <div id="historyList" class="history-list">
+          <div class="empty-msg">История ставок пока пуста</div>
+        </div>
+      </div>
+    </main>
+
+    <section id="tab-dice" class="tab-content">
+      <div class="back-row">
+        <button class="back-btn" onclick="switchTab('home')">← Назад</button>
+        <span class="fair-tag">PROVABLY FAIR</span>
+      </div>
+
+      <div class="card">
+        <div class="roll-display">
+          <div id="rollNumber" class="roll-number">50.00</div>
+          <div id="rollStatus" class="roll-status">Настрой шанс и выбери исход</div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <span>Коэф.</span>
+            <strong id="multVal">1.96x</strong>
+          </div>
+          <div class="stat-box">
+            <span>Шанс</span>
+            <strong id="chanceVal">50%</strong>
+          </div>
+          <div class="stat-box">
+            <span>Выплата</span>
+            <strong id="winAmount">196.00</strong>
+          </div>
+        </div>
+
+        <div class="slider-wrap">
+          <input type="range" id="chanceSlider" min="5" max="95" value="50" />
+        </div>
+
+        <div class="input-group">
+          <label>Сумма ставки</label>
+          <div class="bet-input-row">
+            <input type="number" id="betInput" value="100" min="1" step="10" />
+            <button type="button" onclick="setBetMult(0.5)">½</button>
+            <button type="button" onclick="setBetMult(2)">2x</button>
+            <button type="button" onclick="setMaxBet()">MAX</button>
+          </div>
+        </div>
+
+        <div class="action-buttons">
+          <button id="btnUnder" class="play-btn secondary">МЕНЬШЕ <span id="underTarget">50</span></button>
+          <button id="btnOver" class="play-btn primary">БОЛЬШЕ <span id="overTarget">50</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-profile" class="tab-content">
+      <div class="card profile-card">
+        <div class="profile-top">
+          <div class="avatar-wrap large">
+            <img id="profileAvatar" src="" alt="" class="hidden" />
+            <span id="profileInitial">U</span>
+          </div>
+          <div>
+            <h3 id="profileFullName">Пользователь Telegram</h3>
+            <p id="profileUsername" class="muted">@username</p>
+            <span id="profileId" class="id-badge">ID: 000000</span>
+          </div>
+        </div>
+
+        <div class="profile-stats">
+          <div class="p-stat">
+            <span>Текущий баланс</span>
+            <strong id="profileBalance">0.00 RUB</strong>
+          </div>
+          <div class="p-stat">
+            <span>Всего ставок</span>
+            <strong id="profileBetsCount">0</strong>
+          </div>
+        </div>
+
+        <button class="primary-btn full" onclick="claimBonus()">Получить бонус +500 (при балансе &lt; 50)</button>
+      </div>
+    </section>
+
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-tab="home" onclick="switchTab('home')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/>
+        </svg>
+        <span>Главная</span>
+      </button>
+      <button class="nav-item" data-tab="dice" onclick="switchTab('dice')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="18" height="18" rx="4"/>
+          <circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/>
+          <circle cx="15.5" cy="15.5" r="1.5" fill="currentColor"/>
+        </svg>
+        <span>Играть</span>
+      </button>
+      <button class="nav-item" data-tab="profile" onclick="switchTab('profile')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/>
+        </svg>
+        <span>Профиль</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="app.js"></script>
+</body>
+</html>
