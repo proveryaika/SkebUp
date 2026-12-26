@@ -23,24 +23,41 @@ const tgUser = rawUser ? {
   photo_url: ''
 };
 
-function renderUserHeader() {
+function renderUserInfo() {
   const displayName = tgUser.username ? '@' + tgUser.username : tgUser.first_name;
   const initial = (tgUser.first_name || 'U')[0].toUpperCase();
 
   document.getElementById('userName').textContent = displayName;
   document.getElementById('userInitial').textContent = initial;
 
+  document.getElementById('profileNick').textContent = displayName;
+  document.getElementById('profileId').textContent = 'ID: ' + tgUser.id;
+  document.getElementById('profileInitial').textContent = initial;
+
   if (tgUser.photo_url) {
-    const img = document.getElementById('userAvatar');
-    img.src = tgUser.photo_url;
-    img.classList.remove('hidden');
+    const imgTop = document.getElementById('userAvatar');
+    const imgProf = document.getElementById('profileAvatar');
+    imgTop.src = tgUser.photo_url;
+    imgProf.src = tgUser.photo_url;
+    imgTop.classList.remove('hidden');
+    imgProf.classList.remove('hidden');
     document.getElementById('userInitial').classList.add('hidden');
+    document.getElementById('profileInitial').classList.add('hidden');
   }
 }
 
-function updateBalanceUI(val) {
-  const num = Number(val) || 0;
-  document.getElementById('balance').textContent = num.toFixed(2);
+function updateUserStatsUI(userRow) {
+  const bal = Number(userRow.balance) || 0;
+  const dep = Number(userRow.total_deposited) || 0;
+  const wdr = Number(userRow.total_withdrawn) || 0;
+  const lost = Number(userRow.total_lost) || 0;
+  const cases = Number(userRow.total_cases_spent) || 0;
+
+  document.getElementById('balance').textContent = bal.toFixed(2);
+  document.getElementById('statDeposited').textContent = dep.toFixed(2) + ' ₽';
+  document.getElementById('statWithdrawn').textContent = wdr.toFixed(2) + ' ₽';
+  document.getElementById('statLost').textContent = lost.toFixed(2) + ' ₽';
+  document.getElementById('statCases').textContent = cases.toFixed(2) + ' ₽';
 }
 
 function switchTab(tabName) {
@@ -61,7 +78,6 @@ function switchTab(tabName) {
   }
 }
 
-// Реальный онлайн пользователей в реальном времени через Supabase Presence
 function initRealOnline() {
   const room = sb.channel('skebup-online', {
     config: { presence: { key: String(tgUser.id) + '_' + Math.random().toString(36).slice(2, 6) } }
@@ -84,7 +100,7 @@ async function bootApp() {
   const bar = document.getElementById('loaderBar');
   const status = document.getElementById('splashStatus');
 
-  renderUserHeader();
+  renderUserInfo();
   initRealOnline();
 
   bar.style.width = '40%';
@@ -101,8 +117,8 @@ async function bootApp() {
   status.textContent = 'Загрузка данных...';
 
   const { data } = await authPromise;
-  if (data && data.balance !== undefined) {
-    updateBalanceUI(data.balance);
+  if (data) {
+    updateUserStatsUI(data);
   }
 
   await new Promise(r => setTimeout(r, 600));
