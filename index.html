@@ -6,7 +6,7 @@
   <title>SkebUp</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="style.css?v=9" />
+  <link rel="stylesheet" href="style.css?v=11" />
 </head>
 <body>
   <div id="splashScreen" class="splash-screen">
@@ -57,7 +57,7 @@
       </div>
       <div id="gameUpgradeBox" class="game-box hidden">
         <div class="game-top-bar"><button type="button" class="back-btn" onclick="backToGamesLobby()">← Все игры</button><strong>Апгрейд</strong><span style="width:60px"></span></div>
-        <div class="upg-wheel-wrap"><div class="upg-pointer">▼</div><div id="upgWheel" class="upg-wheel"></div><div class="upg-center"><strong id="upgChanceText">0%</strong><span>Шанс</span></div></div>
+        <div class="upg-wheel-wrap"><div id="upgArrowOrbit" class="upg-arrow-orbit"><div class="upg-arrow-head">▼</div></div><div id="upgWheel" class="upg-wheel"></div><div class="upg-center"><strong id="upgChanceText">0%</strong><span>Шанс</span></div></div>
         <div class="upg-quick-grid">
           <button type="button" class="upg-q-btn" onclick="applyUpgMult(2)">x2</button>
           <button type="button" class="upg-q-btn" onclick="applyUpgMult(5)">x5</button>
@@ -147,6 +147,6 @@
     </nav>
   </div>
   <div id="toast" class="toast hidden"></div>
-  <script src="games.js?v=10"></script><script src="app.js?v=10"></script>
+  <script src="games.js?v=11"></script><script src="app.js?v=11"></script>
 </body>
 </html>

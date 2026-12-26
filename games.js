@@ -144,9 +144,9 @@ async function startUpgrade() {
   const isWin = (Math.random() * 100) <= chance;
   const degZone = (chance / 100) * 360;
   const stopDeg = isWin ? (Math.random() * (degZone - 4) + 2) : (degZone + 5 + Math.random() * (350 - degZone));
-  const wheel = document.getElementById('upgWheel');
-  wheel.style.transition = 'transform 2.6s cubic-bezier(0.12, 0.85, 0.22, 1)';
-  wheel.style.transform = `rotate(${1440 + (360 - stopDeg)}deg)`;
+  const orbit = document.getElementById('upgArrowOrbit');
+  orbit.style.transition = 'transform 2.6s cubic-bezier(0.12, 0.85, 0.22, 1)';
+  orbit.style.transform = `rotate(${1440 + stopDeg}deg)`;
   const { data } = await sb.rpc('play_upgrade_item', {
     p_tg_id: tgUser.id, p_item_id: upgSelectedMy.id, p_target_name: upgSelectedTarget.name,
     p_target_type: upgSelectedTarget.type, p_target_price: upgSelectedTarget.value, p_win: isWin
@@ -157,7 +157,7 @@ async function startUpgrade() {
     showToast(isWin ? `Успех! Получен ${upgSelectedTarget.name}` : 'Не повезло, предмет сгорел');
     upgSelectedMy = null; upgForcedChance = null;
     document.getElementById('upgMyLabel').textContent = 'Выбрать из инвентаря';
-    wheel.style.transition = 'none'; wheel.style.transform = 'rotate(0deg)';
+    orbit.style.transition = 'none'; orbit.style.transform = 'rotate(0deg)';
     recalcUpgChance(); upgSpinning = false; document.getElementById('upgSpinBtn').disabled = false;
   }, 2750);
 }
