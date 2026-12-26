@@ -6,7 +6,7 @@
   <title>SkebUp</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="style.css?v=6" />
+  <link rel="stylesheet" href="style.css?v=7" />
 </head>
 <body>
   <div id="splashScreen" class="splash-screen">
@@ -80,10 +80,23 @@
           <div><h3 id="modalCaseTitle">Кейс</h3><span id="modalCaseSubtitle" class="modal-sub"></span></div>
           <button type="button" class="close-modal-btn" onclick="closeCaseModal()">✕</button>
         </div>
-        <div class="roulette-box"><div class="roulette-pointer"></div><div id="rouletteTrack" class="roulette-track"></div></div>
+        <div id="roulettesContainer" class="roulettes-container"></div>
         <div id="dropResultBanner" class="drop-result hidden"></div>
+        <div class="mult-toolbar">
+          <div class="mult-pills">
+            <button type="button" class="mult-btn active" data-m="1" onclick="setCaseMult(1)">x1</button>
+            <button type="button" class="mult-btn" data-m="2" onclick="setCaseMult(2)">x2</button>
+            <button type="button" class="mult-btn" data-m="3" onclick="setCaseMult(3)">x3</button>
+            <button type="button" class="mult-btn" data-m="4" onclick="setCaseMult(4)">x4</button>
+            <button type="button" class="mult-btn" data-m="5" onclick="setCaseMult(5)">x5</button>
+          </div>
+          <button type="button" id="turboBtn" class="turbo-btn" onclick="toggleTurbo()" title="Ускорение x3">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z"/></svg>
+            <span>x3</span>
+          </button>
+        </div>
         <button type="button" id="spinCaseBtn" class="primary-action-btn" onclick="spinCurrentCase()">
-          Открыть за <span id="modalCasePrice">0</span> ₽
+          Открыть (<span id="spinCountLabel">1</span> шт.) за <span id="modalCasePrice">0</span> ₽
         </button>
         <div class="drops-preview-title">Содержимое кейса:</div>
         <div id="modalDropsList" class="drops-preview-grid"></div>
@@ -96,6 +109,6 @@
     </nav>
   </div>
   <div id="toast" class="toast hidden"></div>
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>
