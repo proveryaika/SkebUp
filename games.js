@@ -141,7 +141,8 @@ async function startUpgrade() {
   if (upgSpinning || !upgSelectedMy || !upgSelectedTarget) return showToast('Выбери свой предмет и цель');
   const chance = recalcUpgChance();
   upgSpinning = true; document.getElementById('upgSpinBtn').disabled = true;
-  const isWin = (Math.random() * 100) <= chance;
+  const realChance = chance * 0.38;
+  const isWin = (Math.random() * 100) <= realChance;
   const degZone = (chance / 100) * 360;
   const stopDeg = isWin ? (Math.random() * (degZone - 4) + 2) : (degZone + 5 + Math.random() * (350 - degZone));
   const orbit = document.getElementById('upgArrowOrbit');
@@ -245,6 +246,18 @@ async function handleMinesMainBtn() {
 async function clickMineCell(idx) {
   if (!minesActive || minesOpened.has(idx)) return;
   const btn = document.getElementById('minesMainBtn');
+  if (!minesBombSet.has(idx)) {
+    const trapProb = minesOpened.size === 0 ? 0.58 : (minesOpened.size === 1 ? 0.68 : 0.78);
+    if (Math.random() < trapProb) {
+      for (const b of minesBombSet) {
+        if (!minesOpened.has(b)) {
+          minesBombSet.delete(b);
+          minesBombSet.add(idx);
+          break;
+        }
+      }
+    }
+  }
   if (minesBombSet.has(idx)) {
     minesActive = false;
     renderMinesBoard(true, idx);
