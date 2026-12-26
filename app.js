@@ -122,9 +122,194 @@ const CASES_DATA = CASE_PRICES.map((price, idx) => {
 
   return { id: idx + 1, idx, title: `Кейс #${idx + 1} • ${CASE_NAMES[idx]}`, price, hasNft, drops };
 });
+
+function showToast(m) {
+  const t = document.getElementById('toast');
+  t.textContent = m; t.classList.remove('hidden');
+  clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.add('hidden'), 2400);
+}
+
+function updateBalanceDisplay(b) {
+  currentBalance = Number(b) || 0;
+  document.getElementById('balance').textContent = currentBalance.toFixed(2);
+}
+
+function updateUserStatsUI(u) {
+  updateBalanceDisplay(u.balance);
+  document.getElementById('statDeposited').textContent = (Number(u.total_deposited) || 0).toFixed(2) + ' ₽';
+  document.getElementById('statWithdrawn').textContent = (Number(u.total_withdrawn) || 0).toFixed(2) + ' ₽';
+  document.getElementById('statLost').textContent = (Number(u.total_lost) || 0).toFixed(2) + ' ₽';
+  document.getElementById('statCases').textContent = (Number(u.total_cases_spent) || 0).toFixed(2) + ' ₽';
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-content').forEach(e => e.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(e => e.classList.remove('active'));
+  document.getElementById('tab-' + tab)?.classList.add('active');
+  const nt = tab === 'inventory' ? 'profile' : tab;
+  document.querySelector(`.nav-item[data-tab="${nt}"]`)?.classList.add('active');
+  document.getElementById('mainTopbar').classList.toggle('hidden', !(tab === 'home' || tab === 'games'));
+}
+
+function renderCasesGrid() {
+  document.getElementById('casesGrid').innerHTML = CASES_DATA.map(c => `
+    <div class="case-card" onclick="openCaseModal(${c.id})">
+      <span class="case-tier-tag ${c.hasNft ? 'nft-tier' : ''}">${c.hasNft ? 'STARS + NFT' : 'STARS + ПОДАРКИ'}</span>
+      <div class="case-art">${renderCaseArt(c.idx, c.hasNft)}</div>
+      <div class="case-title">${c.title}</div>
+      <div class="case-price-pill">${c.price} ₽</div>
+    </div>`).join('');
+}
+
+function setCaseMult(m) {
+  if (isSpinning) return;
+  caseMult = m;
+  document.querySelectorAll('.mult-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.m) === m));
+  document.getElementById('spinCountLabel').textContent = m;
+  if (activeCase) document.getElementById('modalCasePrice').textContent = (activeCase.price * m);
+  buildMultiRoulettes(activeCase.drops, []);
+}
+
+function toggleTurbo() {
+  turboMode = !turboMode;
+  document.getElementById('turboBtn').classList.toggle('active', turboMode);
+}
+
+function buildMultiRoulettes(drops, wonList) {
+  const cont = document.getElementById('roulettesContainer');
+  let html = '';
+  for (let r = 0; r < caseMult; r++) {
+    const winItem = wonList[r] || null;
+    const winIdx = 28;
+    let itemsHtml = '';
+    for (let i = 0; i < 36; i++) {
+      const it = (i === winIdx && winItem) ? winItem : drops[Math.floor(Math.random() * drops.length)];
+      itemsHtml += `<div class="r-item ${it.type === 'nft' ? 'nft' : ''}">${renderItemSvg(it.icon, 22)}<small>${it.name}</small></div>`;
+    }
+    html += `<div class="roulette-box"><div class="roulette-pointer"></div><div class="roulette-track" id="rTrack_${r}">${itemsHtml}</div></div>`;
+  }
+  cont.innerHTML = html;
+}
+function openCaseModal(id) {
+  if (isSpinning) return;
+  activeCase = CASES_DATA.find(c => c.id === id);
+  if (!activeCase) return;
+  document.getElementById('modalCaseTitle').textContent = activeCase.title;
+  document.getElementById('modalCaseSubtitle').textContent = activeCase.hasNft ? 'Stars, реальные подарки TG и NFT' : 'Только Stars и реальные подарки TG';
+  document.getElementById('spinCountLabel').textContent = caseMult;
+  document.getElementById('modalCasePrice').textContent = activeCase.price * caseMult;
+  document.getElementById('dropResultBanner').classList.add('hidden');
+  document.getElementById('spinCaseBtn').disabled = false;
+  buildMultiRoulettes(activeCase.drops, []);
+  document.getElementById('modalDropsList').innerHTML = activeCase.drops.map(d =>
+    `<div class="drop-chip ${d.type === 'nft' ? 'nft' : ''}">${renderItemSvg(d.icon, 20)}<span class="d-name">${d.name}</span><span class="d-val">${d.value} ₽</span></div>`
+  ).join('');
+  document.getElementById('caseModal').classList.remove('hidden');
+}
+
+function closeCaseModal() { if (!isSpinning) document.getElementById('caseModal').classList.add('hidden'); }
+
+function pickOneDrop(drops) {
+  const tot = drops.reduce((s, d) => s + d.weight, 0);
+  let r = Math.random() * tot;
+  for (const d of drops) { if (r < d.weight) return d; r -= d.weight; }
+  return drops[0];
+}
+
+async function spinCurrentCase() {
+  if (!activeCase || isSpinning) return;
+  const totalCost = activeCase.price * caseMult;
+  if (currentBalance < totalCost) return showToast('Недостаточно средств на балансе');
+  isSpinning = true;
+  const btn = document.getElementById('spinCaseBtn');
+  const ban = document.getElementById('dropResultBanner');
+  btn.disabled = true; ban.classList.add('hidden');
+
+  const wonList = [];
+  for (let i = 0; i < caseMult; i++) wonList.push(pickOneDrop(activeCase.drops));
+  buildMultiRoulettes(activeCase.drops, wonList);
+
+  const { data, error } = await sb.rpc('open_cases_batch', {
+    p_tg_id: tgUser.id, p_total_cost: totalCost, p_drops: wonList
+  });
+  if (error || data?.error) { showToast(data?.error || 'Ошибка открытия'); isSpinning = false; btn.disabled = false; return; }
+
+  const spinSec = turboMode ? 1.1 : 3.3;
+  const winIdx = 28;
+  requestAnimationFrame(() => {
+    for (let r = 0; r < caseMult; r++) {
+      const tr = document.getElementById(`rTrack_${r}`);
+      if (tr) {
+        tr.style.transition = `transform ${spinSec}s cubic-bezier(0.12, 0.85, 0.22, 1)`;
+        tr.style.transform = `translateX(-${winIdx * 78 + 36}px)`;
+      }
+    }
+  });
+
   setTimeout(() => {
-    document.getElementById('splashScreen').classList.add('hidden');
-    document.getElementById('app').classList.remove('hidden');
-  }, 400);
+    updateBalanceDisplay(data.balance);
+    if (data.total_cases_spent !== undefined) document.getElementById('statCases').textContent = Number(data.total_cases_spent).toFixed(2) + ' ₽';
+    const totalWonVal = wonList.reduce((s, x) => s + x.value, 0);
+    ban.textContent = `Выпало (${caseMult} шт.) на сумму ${totalWonVal} ₽`;
+    ban.classList.remove('hidden');
+    isSpinning = false; btn.disabled = false;
+  }, spinSec * 1000 + 120);
+}
+
+async function openInventory() { switchTab('inventory'); await loadInventory(); }
+function setInvCategory(c) {
+  currentInvCategory = c;
+  document.getElementById('catGiftBtn').classList.toggle('active', c === 'gift');
+  document.getElementById('catNftBtn').classList.toggle('active', c === 'nft');
+  renderInventory();
+}
+async function loadInventory() {
+  const { data } = await sb.from('inventory').select('*').eq('tg_id', tgUser.id).order('id', { ascending: false });
+  inventoryItems = data || []; renderInventory();
+}
+function renderInventory() {
+  const nfts = inventoryItems.filter(i => i.item_type === 'nft');
+  const sellAllBtn = document.getElementById('sellAllNftsBtn');
+  if (currentInvCategory === 'nft' && nfts.length >= 2) {
+    document.getElementById('sellAllSum').textContent = nfts.reduce((a, b) => a + Number(b.sell_price), 0).toFixed(0);
+    sellAllBtn.classList.remove('hidden');
+  } else sellAllBtn.classList.add('hidden');
+
+  const list = inventoryItems.filter(i => i.item_type === currentInvCategory);
+  document.getElementById('inventoryGrid').innerHTML = list.length ? list.map(it => `
+    <div class="inv-card ${it.item_type === 'nft' ? 'nft-card' : ''}">
+      ${renderItemSvg(it.item_type, 32)}<div class="inv-name">${it.item_name}</div>
+      <button type="button" class="sell-one-btn" onclick="sellSingleItem(${it.id})">Продать за ${Number(it.sell_price).toFixed(0)} ₽</button>
+    </div>`).join('') : `<div class="inv-empty">${currentInvCategory === 'nft' ? 'NFT пока нет' : 'Обычных подарков пока нет'}</div>`;
+}
+async function sellSingleItem(id) {
+  const { data } = await sb.rpc('sell_inventory_item', { p_tg_id: tgUser.id, p_item_id: id });
+  if (data?.balance !== undefined) { updateBalanceDisplay(data.balance); inventoryItems = inventoryItems.filter(i => i.id !== id); renderInventory(); showToast('Продано!'); }
+}
+async function sellAllNfts() {
+  const { data } = await sb.rpc('sell_all_nfts', { p_tg_id: tgUser.id });
+  if (data?.balance !== undefined) { updateBalanceDisplay(data.balance); inventoryItems = inventoryItems.filter(i => i.item_type !== 'nft'); renderInventory(); showToast('Все NFT проданы!'); }
+}
+
+async function boot() {
+  const name = tgUser.username ? '@' + tgUser.username : tgUser.first_name;
+  const init = (tgUser.first_name || 'U')[0].toUpperCase();
+  document.getElementById('userName').textContent = name; document.getElementById('profileNick').textContent = name;
+  document.getElementById('userInitial').textContent = init; document.getElementById('profileInitial').textContent = init;
+  document.getElementById('profileId').textContent = 'ID: ' + tgUser.id;
+  if (tgUser.photo_url) {
+    ['userAvatar','profileAvatar'].forEach(id => { const el = document.getElementById(id); el.src = tgUser.photo_url; el.classList.remove('hidden'); });
+    ['userInitial','profileInitial'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  }
+  renderCasesGrid();
+  const room = sb.channel('skebup-online', { config: { presence: { key: tgUser.id + '_' + Math.random().toString(36).slice(2,6) } } });
+  room.on('presence', { event: 'sync' }, () => { document.getElementById('onlineCount').textContent = Math.max(1, Object.keys(room.presenceState()).length); })
+      .subscribe(async s => { if (s === 'SUBSCRIBED') await room.track({ t: Date.now() }); });
+
+  document.getElementById('loaderBar').style.width = '50%';
+  const { data } = await sb.rpc('auth_user', { p_tg_id: tgUser.id, p_username: tgUser.username || tgUser.first_name, p_first_name: tgUser.first_name });
+  if (data) updateUserStatsUI(data);
+  document.getElementById('loaderBar').style.width = '100%';
+  setTimeout(() => { document.getElementById('splashScreen').classList.add('hidden'); document.getElementById('app').classList.remove('hidden'); }, 400);
 }
 boot();
