@@ -6,7 +6,7 @@
   <title>SkebUp</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="style.css?v=12" />
+  <link rel="stylesheet" href="style.css?v=16" />
 </head>
 <body>
   <div id="splashScreen" class="splash-screen">
@@ -21,8 +21,8 @@
       <div class="brand" onclick="switchTab('home')">SkebUp</div>
       <div class="online-pill"><span class="online-dot"></span><span id="onlineCount">1</span></div>
       <div class="wallet-pill">
-        <span id="balance">0.00</span><span class="currency-tag">₽</span>
-        <button type="button" class="add-btn">+</button>
+        <span id="balance">0.00</span><span class="currency-tag">⭐</span>
+        <button type="button" class="add-btn" onclick="openDepositModal()">+</button>
       </div>
       <div class="user-pill" onclick="switchTab('profile')">
         <span id="userName" class="user-name">@user</span>
@@ -52,7 +52,7 @@
       <div id="gameCrashBox" class="game-box hidden">
         <div class="game-top-bar"><button type="button" class="back-btn" onclick="backToGamesLobby()">← Все игры</button><strong>Crash</strong><span style="width:60px"></span></div>
         <div class="crash-screen"><div id="crashMult" class="crash-mult">1.00x</div><div id="crashStateText" class="crash-sub">Сделай ставку и запусти ракету</div></div>
-        <div class="bet-row"><input type="number" id="crashBetInput" value="10" min="1" /><button type="button" onclick="setCrashBet(10)">10 ₽</button><button type="button" onclick="setCrashBet(50)">50 ₽</button><button type="button" onclick="setCrashBet(100)">100 ₽</button></div>
+        <div class="bet-row"><input type="number" id="crashBetInput" value="10" min="1" /><button type="button" onclick="setCrashBet(10)">10 ⭐</button><button type="button" onclick="setCrashBet(50)">50 ⭐</button><button type="button" onclick="setCrashBet(100)">100 ⭐</button></div>
         <button type="button" id="crashActionBtn" class="primary-action-btn" onclick="handleCrashAction()">Поставить</button>
       </div>
       <div id="gameUpgradeBox" class="game-box hidden">
@@ -77,7 +77,7 @@
         <div class="game-top-bar"><button type="button" class="back-btn" onclick="backToGamesLobby()">← Все игры</button><strong>Мины</strong><span id="minesNextMult" class="section-badge">1.00x</span></div>
         <div id="minesGrid" class="mines-grid"></div>
         <div class="mines-controls">
-          <div class="bet-row"><input type="number" id="minesBetInput" value="20" min="1" /><button type="button" onclick="setMinesBet(20)">20 ₽</button><button type="button" onclick="setMinesBet(50)">50 ₽</button><button type="button" onclick="setMinesBet(100)">100 ₽</button></div>
+          <div class="bet-row"><input type="number" id="minesBetInput" value="20" min="1" /><button type="button" onclick="setMinesBet(20)">20 ⭐</button><button type="button" onclick="setMinesBet(50)">50 ⭐</button><button type="button" onclick="setMinesBet(100)">100 ⭐</button></div>
           <div class="bombs-row">
             <span>Бомбы:</span>
             <button type="button" class="bomb-btn active" data-b="3" onclick="setMinesBombs(3)">3</button>
@@ -99,16 +99,16 @@
         </div>
       </div>
       <div class="profile-dual-row">
-        <button type="button" class="action-tile primary-tile">+ Пополнить</button>
-        <button type="button" class="action-tile">↑ Вывести</button>
+        <button type="button" class="action-tile primary-tile" onclick="openDepositModal()">+ Пополнить</button>
+        <button type="button" class="action-tile" onclick="openWithdrawModal()">↑ Вывести</button>
       </div>
       <button type="button" class="menu-row-btn" onclick="openInventory()"><span>Инвентарь</span><span class="chevron">›</span></button>
-      <button type="button" class="menu-row-btn"><span>Промокод</span><span class="chevron">›</span></button>
+      <button type="button" class="menu-row-btn" onclick="openPromoModal()"><span>Промокод</span><span class="chevron">›</span></button>
       <div class="stats-card">
-        <div class="stat-line"><span>Сколько всего было пополнено:</span><strong id="statDeposited">0.00 ₽</strong></div>
-        <div class="stat-line"><span>Сколько всего было выведено:</span><strong id="statWithdrawn">0.00 ₽</strong></div>
-        <div class="stat-line"><span>Сколько всего было проиграно в играх:</span><strong id="statLost">0.00 ₽</strong></div>
-        <div class="stat-line"><span>Сколько всего потрачено на кейсы:</span><strong id="statCases">0.00 ₽</strong></div>
+        <div class="stat-line"><span>Сколько всего было пополнено:</span><strong id="statDeposited">0.00 ⭐</strong></div>
+        <div class="stat-line"><span>Сколько всего было выведено:</span><strong id="statWithdrawn">0.00 ⭐</strong></div>
+        <div class="stat-line"><span>Сколько всего было проиграно в играх:</span><strong id="statLost">0.00 ⭐</strong></div>
+        <div class="stat-line"><span>Сколько всего потрачено на кейсы:</span><strong id="statCases">0.00 ⭐</strong></div>
       </div>
     </section>
     <section id="tab-inventory" class="tab-content">
@@ -117,7 +117,7 @@
         <button type="button" id="catGiftBtn" class="inv-cat-btn active" onclick="setInvCategory('gift')">Обычные подарки</button>
         <button type="button" id="catNftBtn" class="inv-cat-btn" onclick="setInvCategory('nft')">NFT</button>
       </div>
-      <button type="button" id="sellAllNftsBtn" class="sell-all-btn hidden" onclick="sellAllNfts()">Продать все NFT (<span id="sellAllSum">0</span> ₽)</button>
+      <button type="button" id="sellAllNftsBtn" class="sell-all-btn hidden" onclick="sellAllNfts()">Продать все NFT (<span id="sellAllSum">0</span> ⭐)</button>
       <div id="inventoryGrid" class="inv-grid"></div>
     </section>
     <div id="caseModal" class="modal-backdrop hidden">
@@ -135,11 +135,61 @@
           </div>
           <button type="button" id="turboBtn" class="turbo-btn" onclick="toggleTurbo()"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z"/></svg><span>x3</span></button>
         </div>
-        <button type="button" id="spinCaseBtn" class="primary-action-btn" onclick="spinCurrentCase()">Открыть (<span id="spinCountLabel">1</span> шт.) за <span id="modalCasePrice">0</span> ₽</button>
+        <button type="button" id="spinCaseBtn" class="primary-action-btn" onclick="spinCurrentCase()">Открыть (<span id="spinCountLabel">1</span> шт.) за <span id="modalCasePrice">0</span> ⭐</button>
         <div class="drops-preview-title">Содержимое кейса:</div>
         <div id="modalDropsList" class="drops-preview-grid"></div>
       </div>
     </div>
+    
+    <div id="depositModal" class="modal-backdrop hidden">
+      <div class="modal-sheet">
+        <div class="modal-head"><div><h3>Пополнение баланса</h3><span class="modal-sub">Выбери способ оплаты</span></div><button type="button" class="close-modal-btn" onclick="closeWalletModals()">✕</button></div>
+        <div class="inv-tabs">
+          <button type="button" id="depTabStars" class="inv-cat-btn active" onclick="switchDepMethod('stars')">Telegram Stars ⭐</button>
+          <button type="button" id="depTabCrypto" class="inv-cat-btn" onclick="switchDepMethod('crypto')">Криптовалюта (TON)</button>
+        </div>
+        <div id="depStarsPane" class="wallet-pane">
+          <label class="w-label">Сколько звезд закинуть:</label>
+          <input type="number" id="depStarsInput" class="w-input" value="100" min="1" />
+          <div class="w-quick-row">
+            <button type="button" onclick="setDepStars(50)">50 ⭐</button>
+            <button type="button" onclick="setDepStars(150)">150 ⭐</button>
+            <button type="button" onclick="setDepStars(500)">500 ⭐</button>
+            <button type="button" onclick="setDepStars(1000)">1000 ⭐</button>
+          </div>
+          <button type="button" id="payStarsBtn" class="primary-action-btn" onclick="payWithStars()">Создать чек на оплату</button>
+        </div>
+        <div id="depCryptoPane" class="wallet-pane hidden">
+          <label class="w-label">Сколько звезд хочешь получить:</label>
+          <input type="number" id="depCryptoStarsInput" class="w-input" value="500" min="10" oninput="recalcCryptoTon()" />
+          <div class="crypto-calc-box"><span>К оплате в TON:</span><strong id="cryptoTonNeed">0.000 TON</strong></div>
+          <div class="crypto-addr-box">
+            <small>Кошелек TON:</small>
+            <div class="addr-text" id="tonWalletText">UQDVnyA5v_uLgb7lh_JRe5RfPVhj0MebqrRt0LdlJkavsQuP</div>
+            <small style="margin-top:6px;">Комментарий (Memo):</small>
+            <div class="addr-text" id="tonMemoText">skeb_0</div>
+            <button type="button" class="copy-mini-btn" onclick="copyTonDetails()">Скопировать адрес и комментарий</button>
+          </div>
+          <button type="button" id="checkTonBtn" class="primary-action-btn" onclick="verifyTonPayment()">Я оплатил • Проверить</button>
+        </div>
+      </div>
+    </div>
+    <div id="withdrawModal" class="modal-backdrop hidden">
+      <div class="modal-sheet">
+        <div class="modal-head"><div><h3>Вывод средств</h3><span class="modal-sub">Выплата звездами на аккаунт Telegram</span></div><button type="button" class="close-modal-btn" onclick="closeWalletModals()">✕</button></div>
+        <label class="w-label">Количество звезд (минимум 15 ⭐):</label>
+        <input type="number" id="withdrawStarsInput" class="w-input" value="50" min="15" />
+        <button type="button" id="withdrawSubmitBtn" class="primary-action-btn" onclick="submitWithdrawStars()">Вывести в Stars ⭐</button>
+      </div>
+    </div>
+    <div id="promoModal" class="modal-backdrop hidden">
+      <div class="modal-sheet">
+        <div class="modal-head"><div><h3>Активация промокода</h3><span class="modal-sub">Введи код для получения ⭐</span></div><button type="button" class="close-modal-btn" onclick="closeWalletModals()">✕</button></div>
+        <input type="text" id="promoCodeInput" class="w-input" placeholder="SKEB-XXXXXX" style="text-transform:uppercase;" />
+        <button type="button" id="promoSubmitBtn" class="primary-action-btn" onclick="submitPromoCode()">Активировать</button>
+      </div>
+    </div>
+
     <nav class="bottom-nav">
       <button class="nav-item active" data-tab="home" onclick="switchTab('home')"><span>Главная</span></button>
       <button class="nav-item" data-tab="games" onclick="switchTab('games')"><span>Игры</span></button>
@@ -147,6 +197,6 @@
     </nav>
   </div>
   <div id="toast" class="toast hidden"></div>
-  <script src="games.js?v=12"></script><script src="app.js?v=12"></script>
+  <script src="games.js?v=16"></script><script src="app.js?v=16"></script>
 </body>
 </html>
