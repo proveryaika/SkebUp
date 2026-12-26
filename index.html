@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>SkebUp</title>
-  <script src="https://telegram.org/js/telegram-web-app.js/js/telegram-web-app.js"></script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="style.css?v=7" />
+  <link rel="stylesheet" href="style.css?v=9" />
 </head>
 <body>
   <div id="splashScreen" class="splash-screen">
@@ -33,7 +33,44 @@
       <div class="section-bar"><h2>Кейсы SkebUp</h2><span class="section-badge">50 наборов</span></div>
       <div id="casesGrid" class="cases-grid"></div>
     </main>
-    <section id="tab-games" class="tab-content"></section>
+    <section id="tab-games" class="tab-content">
+      <div class="games-switch">
+        <button type="button" id="gTabCrash" class="g-sw-btn active" onclick="switchGameSub('crash')">Crash</button>
+        <button type="button" id="gTabUpgrade" class="g-sw-btn" onclick="switchGameSub('upgrade')">Апгрейд</button>
+      </div>
+      <div id="gameCrashBox" class="game-box">
+        <div class="crash-screen">
+          <div id="crashMult" class="crash-mult">1.00x</div>
+          <div id="crashStateText" class="crash-sub">Сделай ставку и запусти ракету</div>
+        </div>
+        <div class="bet-row">
+          <input type="number" id="crashBetInput" value="10" min="1" placeholder="Сумма ₽" />
+          <button type="button" onclick="setCrashBet(10)">10 ₽</button>
+          <button type="button" onclick="setCrashBet(50)">50 ₽</button>
+          <button type="button" onclick="setCrashBet(100)">100 ₽</button>
+        </div>
+        <button type="button" id="crashActionBtn" class="primary-action-btn" onclick="handleCrashAction()">Поставить</button>
+      </div>
+      <div id="gameUpgradeBox" class="game-box hidden">
+        <div class="upg-wheel-wrap">
+          <div class="upg-pointer">▼</div>
+          <div id="upgWheel" class="upg-wheel"></div>
+          <div class="upg-center"><strong id="upgChanceText">0%</strong><span>Шанс</span></div>
+        </div>
+        <div class="upg-slots">
+          <div class="upg-slot" onclick="openUpgPicker('my')">
+            <small>Твой предмет</small>
+            <div id="upgMyLabel">Выбрать из инвентаря</div>
+          </div>
+          <div class="upg-slot" onclick="openUpgPicker('target')">
+            <small>Желаемый приз</small>
+            <div id="upgTargetLabel">Выбрать цель</div>
+          </div>
+        </div>
+        <button type="button" id="upgSpinBtn" class="primary-action-btn" onclick="startUpgrade()">Улучшить</button>
+        <div id="upgPickerList" class="upg-picker hidden"></div>
+      </div>
+    </section>
     <section id="tab-profile" class="tab-content">
       <div class="profile-header-card">
         <div class="avatar-wrap profile-avatar"><img id="profileAvatar" src="" class="hidden" /><span id="profileInitial">U</span></div>
@@ -46,12 +83,8 @@
         <button type="button" class="action-tile primary-tile">+ Пополнить</button>
         <button type="button" class="action-tile">↑ Вывести</button>
       </div>
-      <button type="button" class="menu-row-btn" onclick="openInventory()">
-        <span>Инвентарь</span><span class="chevron">›</span>
-      </button>
-      <button type="button" class="menu-row-btn">
-        <span>Промокод</span><span class="chevron">›</span>
-      </button>
+      <button type="button" class="menu-row-btn" onclick="openInventory()"><span>Инвентарь</span><span class="chevron">›</span></button>
+      <button type="button" class="menu-row-btn"><span>Промокод</span><span class="chevron">›</span></button>
       <div class="stats-card">
         <div class="stat-line"><span>Сколько всего было пополнено:</span><strong id="statDeposited">0.00 ₽</strong></div>
         <div class="stat-line"><span>Сколько всего было выведено:</span><strong id="statWithdrawn">0.00 ₽</strong></div>
@@ -60,26 +93,17 @@
       </div>
     </section>
     <section id="tab-inventory" class="tab-content">
-      <div class="inv-topbar">
-        <button type="button" class="back-btn" onclick="switchTab('profile')">← Обратно</button>
-        <h2>Инвентарь</h2>
-        <div style="width:68px"></div>
-      </div>
+      <div class="inv-topbar"><button type="button" class="back-btn" onclick="switchTab('profile')">← Обратно</button><h2>Инвентарь</h2><div style="width:68px"></div></div>
       <div class="inv-tabs">
         <button type="button" id="catGiftBtn" class="inv-cat-btn active" onclick="setInvCategory('gift')">Обычные подарки</button>
         <button type="button" id="catNftBtn" class="inv-cat-btn" onclick="setInvCategory('nft')">NFT</button>
       </div>
-      <button type="button" id="sellAllNftsBtn" class="sell-all-btn hidden" onclick="sellAllNfts()">
-        Продать все NFT (<span id="sellAllSum">0</span> ₽)
-      </button>
+      <button type="button" id="sellAllNftsBtn" class="sell-all-btn hidden" onclick="sellAllNfts()">Продать все NFT (<span id="sellAllSum">0</span> ₽)</button>
       <div id="inventoryGrid" class="inv-grid"></div>
     </section>
     <div id="caseModal" class="modal-backdrop hidden">
       <div class="modal-sheet">
-        <div class="modal-head">
-          <div><h3 id="modalCaseTitle">Кейс</h3><span id="modalCaseSubtitle" class="modal-sub"></span></div>
-          <button type="button" class="close-modal-btn" onclick="closeCaseModal()">✕</button>
-        </div>
+        <div class="modal-head"><div><h3 id="modalCaseTitle">Кейс</h3><span id="modalCaseSubtitle" class="modal-sub"></span></div><button type="button" class="close-modal-btn" onclick="closeCaseModal()">✕</button></div>
         <div id="roulettesContainer" class="roulettes-container"></div>
         <div id="dropResultBanner" class="drop-result hidden"></div>
         <div class="mult-toolbar">
@@ -90,14 +114,9 @@
             <button type="button" class="mult-btn" data-m="4" onclick="setCaseMult(4)">x4</button>
             <button type="button" class="mult-btn" data-m="5" onclick="setCaseMult(5)">x5</button>
           </div>
-          <button type="button" id="turboBtn" class="turbo-btn" onclick="toggleTurbo()" title="Ускорение x3">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z"/></svg>
-            <span>x3</span>
-          </button>
+          <button type="button" id="turboBtn" class="turbo-btn" onclick="toggleTurbo()"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z"/></svg><span>x3</span></button>
         </div>
-        <button type="button" id="spinCaseBtn" class="primary-action-btn" onclick="spinCurrentCase()">
-          Открыть (<span id="spinCountLabel">1</span> шт.) за <span id="modalCasePrice">0</span> ₽
-        </button>
+        <button type="button" id="spinCaseBtn" class="primary-action-btn" onclick="spinCurrentCase()">Открыть (<span id="spinCountLabel">1</span> шт.) за <span id="modalCasePrice">0</span> ₽</button>
         <div class="drops-preview-title">Содержимое кейса:</div>
         <div id="modalDropsList" class="drops-preview-grid"></div>
       </div>
@@ -109,6 +128,6 @@
     </nav>
   </div>
   <div id="toast" class="toast hidden"></div>
-  <script src="app.js?v=7"></script>
+  <script src="games.js?v=9"></script><script src="app.js?v=9"></script>
 </body>
 </html>

@@ -5,7 +5,7 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const tg = window.Telegram?.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
 
-const rawUser = tg?.initDataUnsafe?.user;
+const rawUser = resolveTelegramUser();
 const tgUser = rawUser ? {
   id: rawUser.id, username: rawUser.username || '',
   first_name: rawUser.first_name || 'Игрок', photo_url: rawUser.photo_url || ''
