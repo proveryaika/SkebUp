@@ -17,7 +17,9 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-body {
+html, body {
+  width: 100%;
+  overflow-x: hidden;
   background: var(--bg);
   color: var(--text);
   min-height: 100vh;
@@ -25,7 +27,6 @@ body {
 
 .hidden { display: none !important; }
 
-/* ЭКРАН ЗАГРУЗКИ */
 .splash-screen {
   position: fixed;
   inset: 0;
@@ -38,7 +39,7 @@ body {
 }
 
 .splash-content {
-  width: 220px;
+  width: 210px;
   text-align: center;
 }
 
@@ -71,29 +72,29 @@ body {
   color: var(--muted);
 }
 
-/* КОНТЕЙНЕР */
 .app {
+  width: 100%;
   max-width: 480px;
   margin: 0 auto;
-  padding: 10px 10px 76px;
+  padding: 8px 8px 74px;
 }
 
-/* КОМПАКТНАЯ ВЕРХНЯЯ ПАНЕЛЬ (100% ВМЕЩАЕТСЯ В ЭКРАН) */
+/* ВЕРХНЯЯ ПАНЕЛЬ — ИДЕАЛЬНО ВМЕЩАЕТСЯ В ШИРИНУ */
 .topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 4px;
   width: 100%;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 7px 9px;
+  border-radius: 13px;
+  padding: 6px 7px;
   margin-bottom: 12px;
 }
 
 .brand {
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 800;
   letter-spacing: -0.4px;
   color: var(--text);
@@ -107,7 +108,7 @@ body {
   gap: 4px;
   background: var(--surface-2);
   border: 1px solid var(--border);
-  padding: 4px 7px;
+  padding: 3px 6px;
   border-radius: 99px;
   font-size: 11px;
   font-weight: 600;
@@ -128,47 +129,65 @@ body {
   gap: 3px;
   background: var(--surface-2);
   border: 1px solid var(--border);
-  padding: 4px 8px;
-  border-radius: 10px;
-  font-size: 12px;
+  padding: 3px 4px 3px 7px;
+  border-radius: 9px;
+  font-size: 11px;
   font-weight: 700;
   flex-shrink: 0;
 }
 
 .currency-tag {
-  font-size: 11px;
+  font-size: 10px;
   color: var(--muted);
   font-weight: 600;
+}
+
+.add-btn {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  margin-left: 2px;
 }
 
 .user-pill {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   background: var(--surface-2);
   border: 1px solid var(--border);
-  padding: 2px 3px 2px 8px;
+  padding: 2px 3px 2px 7px;
   border-radius: 99px;
   cursor: pointer;
   min-width: 0;
+  flex-shrink: 1;
 }
 
 .user-name {
   font-size: 11px;
   font-weight: 600;
-  max-width: 64px;
+  max-width: 54px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .avatar-wrap {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   background: var(--primary);
   color: #fff;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
   display: flex;
   align-items: center;
@@ -183,7 +202,6 @@ body {
   object-fit: cover;
 }
 
-/* ВКЛАДКИ */
 .tab-content {
   display: none;
   flex-direction: column;
@@ -193,7 +211,6 @@ body {
   display: flex;
 }
 
-/* НИЖНЯЯ НАВИГАЦИЯ */
 .bottom-nav {
   position: fixed;
   bottom: 0;

@@ -53,7 +53,6 @@ function switchTab(tabName) {
   const navBtn = document.querySelector(`.nav-item[data-tab="${tabName}"]`);
   if (navBtn) navBtn.classList.add('active');
 
-  // Верхняя панель видна только на Главной и в Играх
   const topbar = document.getElementById('mainTopbar');
   if (tabName === 'home' || tabName === 'games') {
     topbar.classList.remove('hidden');
@@ -62,15 +61,23 @@ function switchTab(tabName) {
   }
 }
 
-function startOnlineCounter() {
-  let count = 138 + Math.floor(Math.random() * 25);
-  const el = document.getElementById('onlineCount');
-  el.textContent = count;
-  setInterval(() => {
-    const delta = Math.floor(Math.random() * 5) - 2;
-    count = Math.max(85, count + delta);
-    el.textContent = count;
-  }, 4500);
+// Реальный онлайн пользователей в реальном времени через Supabase Presence
+function initRealOnline() {
+  const room = sb.channel('skebup-online', {
+    config: { presence: { key: String(tgUser.id) + '_' + Math.random().toString(36).slice(2, 6) } }
+  });
+
+  room
+    .on('presence', { event: 'sync' }, () => {
+      const state = room.presenceState();
+      const realUsersCount = Math.max(1, Object.keys(state).length);
+      document.getElementById('onlineCount').textContent = realUsersCount;
+    })
+    .subscribe(async (status) => {
+      if (status === 'SUBSCRIBED') {
+        await room.track({ online_at: new Date().toISOString() });
+      }
+    });
 }
 
 async function bootApp() {
@@ -78,7 +85,7 @@ async function bootApp() {
   const status = document.getElementById('splashStatus');
 
   renderUserHeader();
-  startOnlineCounter();
+  initRealOnline();
 
   bar.style.width = '40%';
   status.textContent = 'Авторизация Telegram...';
