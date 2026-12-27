@@ -269,61 +269,85 @@ boot();
 
 
 
-
-// === SKEBUP WALLET (v25) ===
+// === SKEBUP WALLET (v21) ===
 const SKEB_URL = "https://saletpdeomcsjljzqubp.supabase.co";
 const SKEB_KEY = "sb_publishable_Hwa6x8v15mc58nxzc0Kttg_pH_NXZ8A";
 const SKEB_API = SKEB_URL + "/functions/v1/tg-bot";
-const HDR = { "Content-Type": "application/json", "apikey": SKEB_KEY, "Authorization": "Bearer " + SKEB_KEY };
 
-const getSb = () => window.supabaseClient || (window.supabase?.createClient ? (window.supabaseClient = window.supabase.createClient(SKEB_URL, SKEB_KEY)) : null);
-const getU = () => window.Telegram?.WebApp?.initDataUnsafe?.user || { id: 8032877285, username: "baxwed" };
-
+function getSb() {
+  if (window.supabaseClient) return window.supabaseClient;
+  if (typeof supabase !== "undefined" && supabase.from) return supabase;
+  if (window.supabase?.createClient && SKEB_KEY) {
+    window.supabaseClient = window.supabase.createClient(SKEB_URL, SKEB_KEY);
+    return window.supabaseClient;
+  }
+  return null;
+}
+function getU() {
+  const u = window.Telegram?.WebApp?.initDataUnsafe?.user;
+  if (u?.id) return u;
+  const id = Number((document.querySelector(".user-id,#profileId")?.textContent || "").replace(/\D/g, ""));
+  return { id: id || 0, username: "user" };
+}
 window.closeWalletModals = () => ["depositModal","withdrawModal","promoModal"].forEach(i => document.getElementById(i)?.classList.add("hidden"));
-window.openDepositModal = () => { window.closeWalletModals(); const el = document.getElementById("tonMemoText"); if (el) el.textContent = "skeb_" + getU().id; window.recalcCryptoTon(); document.getElementById("depositModal")?.classList.remove("hidden"); };
+window.openDepositModal = () => {
+  window.closeWalletModals();
+  const u = getU(), el = document.getElementById("tonMemoText");
+  if (el && u.id) el.textContent = "skeb_" + u.id;
+  window.recalcCryptoTon();
+  document.getElementById("depositModal")?.classList.remove("hidden");
+};
 window.openWithdrawModal = () => { window.closeWalletModals(); document.getElementById("withdrawModal")?.classList.remove("hidden"); };
 window.openPromoModal = () => { window.closeWalletModals(); document.getElementById("promoModal")?.classList.remove("hidden"); };
-window.switchDepMethod = (m) => { const s = m === "stars"; document.getElementById("depStarsPane")?.classList.toggle("hidden", !s); document.getElementById("depCryptoPane")?.classList.toggle("hidden", s); document.getElementById("depTabStars")?.classList.toggle("active", s); document.getElementById("depTabCrypto")?.classList.toggle("active", !s); };
+window.switchDepMethod = (m) => {
+  const s = m === "stars";
+  document.getElementById("depStarsPane")?.classList.toggle("hidden", !s);
+  document.getElementById("depCryptoPane")?.classList.toggle("hidden", s);
+  document.getElementById("depTabStars")?.classList.toggle("active", s);
+  document.getElementById("depTabCrypto")?.classList.toggle("active", !s);
+};
 window.setDepStars = (v) => { const i = document.getElementById("depStarsInput"); if (i) i.value = v; };
-window.recalcCryptoTon = () => { const s = Number(document.getElementById("depCryptoStarsInput")?.value || 0); const o = document.getElementById("cryptoTonNeed"); if (o) o.textContent = (s / 130).toFixed(3) + " TON"; };
-window.copyTonDetails = () => { navigator.clipboard?.writeText("UQDVnyA5v_uLgb7lh_JRe5RfPVhj0MebqrRt0LdlJkavsQuP"); alert("Кошелёк скопирован!\nMemo: skeb_" + getU().id); };
-
-window.payWithStars = async () => {
-  try {
-    const amt = Math.floor(Number(document.getElementById("depStarsInput")?.value || 0));
-    if (amt < 1) return alert("Введите сумму в ⭐");
-    const r = await fetch(SKEB_API + "/create-stars-invoice", { method: "POST", headers: HDR, body: JSON.stringify({ user_id: getU().id, amount: amt }) });
-    const d = await r.json();
-    if (d.ok && d.link && window.Telegram?.WebApp?.openInvoice) window.Telegram.WebApp.openInvoice(d.link, s => s === "paid" && location.reload());
-    else alert("Ошибка чека: " + (d.error || "проверь BOT_TOKEN"));
-  } catch (e) { alert("Ошибка сети: " + e.message); }
+window.recalcCryptoTon = () => {
+  const s = Number(document.getElementById("depCryptoStarsInput")?.value || 0);
+  const o = document.getElementById("cryptoTonNeed");
+  if (o) o.textContent = (s / 130).toFixed(3) + " TON";
 };
-
-window.verifyTonPayment = async () => {
-  try {
-    const r = await fetch(SKEB_API + "/check-ton", { method: "POST", headers: HDR, body: JSON.stringify({ user_id: getU().id }) });
-    const d = await r.json();
-    if (d.credited > 0) { alert("Зачислено " + d.credited + " ⭐!"); location.reload(); }
-    else alert("Перевод skeb_" + getU().id + " пока не найден.");
-  } catch (e) { alert("Ошибка TON: " + e.message); }
+window.copyTonDetails = () => {
+  const w = "UQDVnyA5v_uLgb7lh_JRe5RfPVhj0MebqrRt0LdlJkavsQuP";
+  const memo = document.getElementById("tonMemoText")?.textContent || "skeb_0";
+  navigator.clipboard?.writeText(w);
+  alert("Кошелёк скопирован!\nКомментарий: " + memo);
 };
-
+window.payWithStars = async () => { try {
+  const u = getU(), amt = Math.floor(Number(document.getElementById("depStarsInput")?.value || 0));
+  if (!amt || amt < 1) return alert("Введите сумму в ⭐");
+  const r = await fetch(SKEB_API + "/create-stars-invoice", { method:"POST", headers:{"Content-Type":"application/json","apikey":SKEB_KEY,"Authorization":"Bearer "+SKEB_KEY}, body:JSON.stringify({user_id:u.id,amount:amt}) });
+  const d = await r.json();
+  if (d.ok && d.link && window.Telegram?.WebApp?.openInvoice) window.Telegram.WebApp.openInvoice(d.link, s => s === "paid" && location.reload());
+  else alert("Ошибка чека: " + (d.error || "проверь BOT_TOKEN")); } catch(e) { alert("Ошибка сети: " + e.message); }
+};
+window.verifyTonPayment = async () => { try {
+  const u = getU();
+  const r = await fetch(SKEB_API + "/check-ton", { method:"POST", headers:{"Content-Type":"application/json","apikey":SKEB_KEY,"Authorization":"Bearer "+SKEB_KEY}, body:JSON.stringify({user_id:u.id}) });
+  const d = await r.json();
+  if (d.credited > 0) { alert("Зачислено " + d.credited + " ⭐!"); location.reload(); }
+  else alert("Перевод skeb_" + u.id + " пока не найден. Подожди 15 сек."); } catch(e) { alert("Ошибка TON: " + e.message); }
+};
 window.submitWithdrawStars = async () => {
-  try {
-    const sb = getSb(), u = getU(), amt = Number(document.getElementById("withdrawStarsInput")?.value || 0);
-    const { data, error } = await sb.rpc("request_withdrawal", { p_user_id: u.id, p_amount: amt });
-    if (error || !data?.ok) return alert(error?.message || data?.error || "Ошибка вывода");
-    fetch(SKEB_API + "/notify-withdraw", { method: "POST", headers: HDR, body: JSON.stringify({ user_id: u.id, username: u.username, amount: amt, tx_id: data.tx_id }) }).catch(() => {});
-    alert("Заявка на вывод " + amt + " ⭐ создана!"); location.reload();
-  } catch (e) { alert("Ошибка: " + e.message); }
+  const sb = getSb(); if (!sb) return alert("Нет связи с базой");
+  const u = getU(), amt = Number(document.getElementById("withdrawStarsInput")?.value || 0);
+  const { data, error } = await sb.rpc("request_withdrawal", { p_user_id: u.id, p_amount: amt });
+  if (error) return alert("Ошибка базы: " + error.message);
+  if (!data?.ok) return alert(data?.error || "Ошибка вывода");
+  fetch(SKEB_API + "/notify-withdraw", { method:"POST", headers:{"Content-Type":"application/json","apikey":SKEB_KEY,"Authorization":"Bearer "+SKEB_KEY}, body:JSON.stringify({user_id:u.id,username:u.username,amount:amt,tx_id:data.tx_id}) }).catch(()=>{});
+  alert("Заявка на вывод " + amt + " ⭐ создана!"); location.reload();
 };
-
 window.submitPromoCode = async () => {
-  try {
-    const sb = getSb(), code = (document.getElementById("promoCodeInput")?.value || "").trim();
-    if (!code) return alert("Введите промокод");
-    const { data, error } = await sb.rpc("activate_promo", { p_user_id: getU().id, p_code: code });
-    if (error || !data?.ok) return alert(error?.message || data?.error || "Промокод недействителен");
-    alert("Промокод активирован! +" + data.reward + " ⭐"); location.reload();
-  } catch (e) { alert("Ошибка: " + e.message); }
+  const sb = getSb(); if (!sb) return alert("Нет связи с базой");
+  const u = getU(), code = (document.getElementById("promoCodeInput")?.value || "").trim();
+  if (!code) return alert("Введите промокод");
+  const { data, error } = await sb.rpc("activate_promo", { p_user_id: u.id, p_code: code });
+  if (error) return alert("Ошибка базы: " + error.message);
+  if (!data?.ok) return alert(data?.error || "Промокод недействителен");
+  alert("Промокод активирован! +" + data.reward + " ⭐"); location.reload();
 };
