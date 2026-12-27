@@ -103,10 +103,10 @@ function updateBalanceDisplay(b) {
 }
 function updateUserStatsUI(u) {
   updateBalanceDisplay(u.balance);
-  document.getElementById('statDeposited').textContent = (Number(u.total_deposited) || 0).toFixed(2) + ' ₽';
-  document.getElementById('statWithdrawn').textContent = (Number(u.total_withdrawn) || 0).toFixed(2) + ' ₽';
-  document.getElementById('statLost').textContent = (Number(u.total_lost) || 0).toFixed(2) + ' ₽';
-  document.getElementById('statCases').textContent = (Number(u.total_cases_spent) || 0).toFixed(2) + ' ₽';
+  document.getElementById('statDeposited').textContent = (Number(u.total_deposited) || 0).toFixed(2) + ' ⭐';
+  document.getElementById('statWithdrawn').textContent = (Number(u.total_withdrawn) || 0).toFixed(2) + ' ⭐';
+  document.getElementById('statLost').textContent = (Number(u.total_lost) || 0).toFixed(2) + ' ⭐';
+  document.getElementById('statCases').textContent = (Number(u.total_cases_spent) || 0).toFixed(2) + ' ⭐';
 }
 function switchTab(tab) {
   document.querySelectorAll('.tab-content').forEach(e => e.classList.remove('active'));
@@ -122,7 +122,7 @@ function renderCasesGrid() {
       <span class="case-tier-tag ${c.hasNft ? 'nft-tier' : ''}">${c.hasNft ? 'STARS + NFT' : 'STARS + ПОДАРКИ'}</span>
       <div class="case-art">${renderCaseArt(c.idx, c.hasNft)}</div>
       <div class="case-title">${c.title}</div>
-      <div class="case-price-pill">${c.price} ₽</div>
+      <div class="case-price-pill">${c.price} ⭐</div>
     </div>`).join('');
 }
 function setCaseMult(m) {
@@ -163,7 +163,7 @@ function openCaseModal(id) {
   document.getElementById('spinCaseBtn').disabled = false;
   buildMultiRoulettes(activeCase.drops, []);
   document.getElementById('modalDropsList').innerHTML = activeCase.drops.map(d =>
-    `<div class="drop-chip ${d.type === 'nft' ? 'nft' : ''}">${renderItemSvg(d.icon, 20)}<span class="d-name">${d.name}</span><span class="d-val">${d.value} ₽</span></div>`
+    `<div class="drop-chip ${d.type === 'nft' ? 'nft' : ''}">${renderItemSvg(d.icon, 20)}<span class="d-name">${d.name}</span><span class="d-val">${d.value} ⭐</span></div>`
   ).join('');
   document.getElementById('caseModal').classList.remove('hidden');
 }
@@ -196,9 +196,9 @@ async function spinCurrentCase() {
   });
   setTimeout(() => {
     updateBalanceDisplay(data.balance);
-    if (data.total_cases_spent !== undefined) document.getElementById('statCases').textContent = Number(data.total_cases_spent).toFixed(2) + ' ₽';
+    if (data.total_cases_spent !== undefined) document.getElementById('statCases').textContent = Number(data.total_cases_spent).toFixed(2) + ' ⭐';
     const sum = wonList.reduce((s, x) => s + x.value, 0);
-    ban.textContent = `Выпало (${caseMult} шт.) на сумму ${sum} ₽`;
+    ban.textContent = `Выпало (${caseMult} шт.) на сумму ${sum} ⭐`;
     ban.classList.remove('hidden');
     isSpinning = false; btn.disabled = false;
   }, spinSec * 1000 + 120);
@@ -225,7 +225,7 @@ function renderInventory() {
   document.getElementById('inventoryGrid').innerHTML = list.length ? list.map(it => `
     <div class="inv-card ${it.item_type === 'nft' ? 'nft-card' : ''}">
       ${renderItemSvg(it.item_type, 32)}<div class="inv-name">${it.item_name}</div>
-      <button type="button" class="sell-one-btn" onclick="sellSingleItem(${it.id})">Продать за ${Number(it.sell_price).toFixed(0)} ₽</button>
+      <button type="button" class="sell-one-btn" onclick="sellSingleItem(${it.id})">Продать за ${Number(it.sell_price).toFixed(0)} ⭐</button>
     </div>`).join('') : `<div class="inv-empty">${currentInvCategory === 'nft' ? 'NFT пока нет' : 'Обычных подарков пока нет'}</div>`;
 }
 async function sellSingleItem(id) {
@@ -266,11 +266,13 @@ async function boot() {
 boot();
 
 
-// === SKEBUP WALLET: DEPOSIT (STARS/TON), WITHDRAW & PROMOCODES (v18) ===
+
+
+// === SKEBUP WALLET FULL MODULE (v19) ===
 const SKEB_SB_URL = "https://supabase.co";
 const SKEB_SB_KEY = "sb_publishable_Hwa6x8v15mc58nxzc0Kttg_pH_NXZ8A";
 const SKEB_EDGE_API = `${SKEB_SB_URL}/functions/v1/tg-bot`;
-const SKEB_TON_RATE = 130; // 1 TON = 130 ⭐
+const SKEB_TON_RATE = 130;
 
 function getSkebSupabase() {
   if (window.supabaseClient) return window.supabaseClient;
@@ -283,23 +285,67 @@ function getSkebSupabase() {
 }
 
 function getSkebUser() {
-  return window.Telegram?.WebApp?.initDataUnsafe?.user || { id: 0, username: "user" };
+  return window.Telegram?.WebApp?.initDataUnsafe?.user || { id: 8032877285, username: "baxwed" };
 }
 
-setInterval(() => {
+// --- ОТКРЫТИЕ И ЗАКРЫТИЕ МОДАЛОК ---
+window.closeWalletModals = function () {
+  ["depositModal", "withdrawModal", "promoModal"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add("hidden");
+  });
+};
+
+window.openDepositModal = function () {
+  window.closeWalletModals();
   const u = getSkebUser();
   const memoEl = document.getElementById("tonMemoText");
-  if (u.id && memoEl && memoEl.textContent === "skeb_0") {
-    memoEl.textContent = `skeb_${u.id}`;
-  }
-}, 500);
+  if (memoEl && u.id) memoEl.textContent = `skeb_${u.id}`;
+  window.recalcCryptoTon();
+  document.getElementById("depositModal")?.classList.remove("hidden");
+};
 
-// 1. Пополнение: Telegram Stars
+window.openWithdrawModal = function () {
+  window.closeWalletModals();
+  document.getElementById("withdrawModal")?.classList.remove("hidden");
+};
+
+window.openPromoModal = function () {
+  window.closeWalletModals();
+  document.getElementById("promoModal")?.classList.remove("hidden");
+};
+
+window.switchDepMethod = function (method) {
+  const isStars = method === "stars";
+  document.getElementById("depStarsPane")?.classList.toggle("hidden", !isStars);
+  document.getElementById("depCryptoPane")?.classList.toggle("hidden", isStars);
+  document.getElementById("depTabStars")?.classList.toggle("active", isStars);
+  document.getElementById("depTabCrypto")?.classList.toggle("active", !isStars);
+};
+
+window.setDepStars = function (val) {
+  const inp = document.getElementById("depStarsInput");
+  if (inp) inp.value = val;
+};
+
+window.recalcCryptoTon = function () {
+  const stars = Number(document.getElementById("depCryptoStarsInput")?.value || 0);
+  const out = document.getElementById("cryptoTonNeed");
+  if (out) out.textContent = `${(stars / SKEB_TON_RATE).toFixed(3)} TON`;
+};
+
+window.copyTonDetails = function () {
+  const wallet = "UQDVnyA5v_uLgb7lh_JRe5RfPVhj0MebqrRt0LdlJkavsQuP";
+  const memo = document.getElementById("tonMemoText")?.textContent || "skeb_0";
+  navigator.clipboard?.writeText(`${wallet} | Memo: ${memo}`);
+  alert(`Скопировано!\nКошелёк: ${wallet}\nКомментарий: ${memo}`);
+};
+
+// --- ДЕЙСТВИЯ КНОПОК ---
 window.payWithStars = async function () {
   const u = getSkebUser();
-  const input = document.getElementById("depStarsInput");
+  const amount = Math.floor(Number(document.getElementById("depStarsInput")?.value || 0));
   const btn = document.getElementById("payStarsBtn");
-  const amount = Math.floor(Number(input?.value || 0));
   if (!amount || amount < 1) return alert("Введите сумму в ⭐");
 
   if (btn) btn.disabled = true;
@@ -318,20 +364,12 @@ window.payWithStars = async function () {
       alert("Не удалось создать чек на оплату");
     }
   } catch (e) {
-    alert("Ошибка сети при создании чека");
+    alert("Ошибка соединения с сервером");
   } finally {
     if (btn) btn.disabled = false;
   }
 };
 
-// 2. Пересчёт Stars -> TON
-window.recalcCryptoTon = function () {
-  const stars = Number(document.getElementById("depCryptoStarsInput")?.value || 0);
-  const out = document.getElementById("cryptoTonNeed");
-  if (out) out.textContent = `${(stars / SKEB_TON_RATE).toFixed(3)} TON`;
-};
-
-// 3. Проверка оплаты TON
 window.verifyTonPayment = async function () {
   const u = getSkebUser();
   const btn = document.getElementById("checkTonBtn");
@@ -354,7 +392,6 @@ window.verifyTonPayment = async function () {
   }
 };
 
-// 4. Вывод средств (только в ⭐, минимум 15 ⭐)
 window.submitWithdrawStars = async function () {
   const sb = getSkebSupabase();
   if (!sb) return alert("База данных не подключена");
@@ -374,14 +411,9 @@ window.submitWithdrawStars = async function () {
       fetch(`${SKEB_EDGE_API}/notify-withdraw`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          user_id: u.id,
-          username: u.username,
-          amount,
-          tx_id: data.tx_id,
-        }),
+        body: JSON.stringify({ user_id: u.id, username: u.username, amount, tx_id: data.tx_id }),
       }).catch(() => {});
-      alert(`Заявка на вывод ${amount} ⭐ принята! Звёзды скоро поступят на твой аккаунт.`);
+      alert(`Заявка на вывод ${amount} ⭐ принята! Звёзды скоро поступят на аккаунт.`);
       location.reload();
     }
   } finally {
@@ -389,7 +421,6 @@ window.submitWithdrawStars = async function () {
   }
 };
 
-// 5. Активация промокода
 window.submitPromoCode = async function () {
   const sb = getSkebSupabase();
   if (!sb) return alert("База данных не подключена");

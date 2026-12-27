@@ -54,7 +54,7 @@ async function handleCrashAction() {
     updateBalanceDisplay(data.balance);
     crashBetVal = bet; crashTarget = calcCrashPoint(bet); crashCurMult = 1.00; crashRunning = true;
     multEl.className = 'crash-mult'; subEl.textContent = 'Ракета летит! Успей забрать';
-    btn.textContent = `Забрать ${(crashBetVal * crashCurMult).toFixed(2)} ₽`;
+    btn.textContent = `Забрать ${(crashBetVal * crashCurMult).toFixed(2)} ⭐`;
     crashTimer = setInterval(async () => {
       crashCurMult = +(crashCurMult + 0.02 + crashCurMult * 0.012).toFixed(2);
       if (crashCurMult >= crashTarget) {
@@ -65,7 +65,7 @@ async function handleCrashAction() {
         if (res.data?.user) updateUserStatsUI(res.data.user);
       } else {
         multEl.textContent = crashCurMult.toFixed(2) + 'x';
-        btn.textContent = `Забрать ${(crashBetVal * crashCurMult).toFixed(2)} ₽`;
+        btn.textContent = `Забрать ${(crashBetVal * crashCurMult).toFixed(2)} ⭐`;
       }
     }, 90);
   } else {
@@ -73,7 +73,7 @@ async function handleCrashAction() {
     const res = await sb.rpc('crash_finish', { p_tg_id: tgUser.id, p_bet: crashBetVal, p_win_mult: crashCurMult });
     if (res.data?.user) updateUserStatsUI(res.data.user);
     multEl.className = 'crash-mult win';
-    subEl.textContent = `Забрано на ${crashCurMult.toFixed(2)}x (+${Number(res.data?.payout || 0).toFixed(2)} ₽)`;
+    subEl.textContent = `Забрано на ${crashCurMult.toFixed(2)}x (+${Number(res.data?.payout || 0).toFixed(2)} ⭐)`;
     btn.textContent = 'Поставить'; btn.disabled = false;
   }
 }
@@ -98,7 +98,7 @@ function applyUpgChance(pct) {
   const all = getAllUpgTargets();
   const best = all.reduce((prev, cur) => Math.abs(cur.value - targetVal) < Math.abs(prev.value - targetVal) ? cur : prev);
   upgSelectedTarget = best;
-  document.getElementById('upgTargetLabel').textContent = `${best.name} (${best.value} ₽)`;
+  document.getElementById('upgTargetLabel').textContent = `${best.name} (${best.value} ⭐)`;
   recalcUpgChance();
 }
 function openUpgPicker(side) {
@@ -107,23 +107,23 @@ function openUpgPicker(side) {
   box.classList.remove('hidden');
   if (side === 'my') {
     if (!inventoryItems.length) { box.innerHTML = '<div style="font-size:12px;color:#9ca3af;text-align:center">Инвентарь пуст</div>'; return; }
-    box.innerHTML = inventoryItems.map(it => `<div class="upg-pick-row" onclick="selectUpgMy(${it.id})"><span>${it.item_name}</span><b>${it.sell_price} ₽</b></div>`).join('');
+    box.innerHTML = inventoryItems.map(it => `<div class="upg-pick-row" onclick="selectUpgMy(${it.id})"><span>${it.item_name}</span><b>${it.sell_price} ⭐</b></div>`).join('');
   } else {
     const minP = upgSelectedMy ? Number(upgSelectedMy.sell_price) * 1.1 : 20;
     const list = getAllUpgTargets().filter(t => t.value >= minP);
-    box.innerHTML = list.map(t => `<div class="upg-pick-row" onclick='selectUpgTarget(${JSON.stringify(t)})'><span>${t.name}</span><b>${t.value} ₽</b></div>`).join('');
+    box.innerHTML = list.map(t => `<div class="upg-pick-row" onclick='selectUpgTarget(${JSON.stringify(t)})'><span>${t.name}</span><b>${t.value} ⭐</b></div>`).join('');
   }
 }
 function selectUpgMy(id) {
   upgSelectedMy = inventoryItems.find(x => x.id === id) || null;
   upgForcedChance = null;
-  document.getElementById('upgMyLabel').textContent = upgSelectedMy ? `${upgSelectedMy.item_name} (${upgSelectedMy.sell_price} ₽)` : 'Выбрать';
+  document.getElementById('upgMyLabel').textContent = upgSelectedMy ? `${upgSelectedMy.item_name} (${upgSelectedMy.sell_price} ⭐)` : 'Выбрать';
   document.getElementById('upgPickerList').classList.add('hidden');
   recalcUpgChance();
 }
 function selectUpgTarget(t) {
   upgSelectedTarget = t; upgForcedChance = null;
-  document.getElementById('upgTargetLabel').textContent = `${t.name} (${t.value} ₽)`;
+  document.getElementById('upgTargetLabel').textContent = `${t.name} (${t.value} ⭐)`;
   document.getElementById('upgPickerList').classList.add('hidden');
   recalcUpgChance();
 }
@@ -237,7 +237,7 @@ async function handleMinesMainBtn() {
     const { data } = await sb.rpc('mines_finish', { p_tg_id: tgUser.id, p_bet: minesBet, p_payout: payout });
     if (data?.user) updateUserStatsUI(data.user);
     renderMinesBoard(true);
-    showToast(`Выигрыш +${payout.toFixed(2)} ₽ (${minesCurMult}x)`);
+    showToast(`Выигрыш +${payout.toFixed(2)} ⭐ (${minesCurMult}x)`);
     btn.textContent = 'Играть';
     btn.disabled = false;
   }
@@ -277,7 +277,7 @@ async function clickMineCell(idx) {
       await handleMinesMainBtn();
     } else {
       btn.disabled = false;
-      btn.textContent = `Забрать ${winSum.toFixed(2)} ₽ (${minesCurMult}x)`;
+      btn.textContent = `Забрать ${winSum.toFixed(2)} ⭐ (${minesCurMult}x)`;
     }
   }
 }
