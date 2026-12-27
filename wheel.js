@@ -83,16 +83,18 @@ async function initFortuneWheelView() {
   await checkWheelStatus();
 }
 
-async function checkWheelStatus() {
+async function checkWheelStatus(manual = false) {
   const btn = document.getElementById('wheelSpinBtn'), gate = document.getElementById('wheelSubGate');
+  if (manual) showToast('Проверяем подписку на @skebup_off...');
   try {
-    const res = await fetch(BOT_FN_URL, {
+    const res = await fetch('https://' + 'saletpdeomcsjljzqubp.supabase.co/functions/v1/tg-bot', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'check_channel_sub', tg_id: tgUser.id })
     });
     const j = await res.json();
     wheelSubOk = !!j.subscribed;
-  } catch (e) { wheelSubOk = false; }
+    if (manual) showToast(wheelSubOk ? 'Подписка подтверждена!' : 'Подписка не найдена (проверь, что @skebup_bot админ канала)');
+  } catch (e) { wheelSubOk = false; if (manual) showToast('Ошибка проверки подписки'); }
   gate.classList.toggle('hidden', wheelSubOk);
 
   const { data: u } = await sb.from('users').select('last_wheel_spin').eq('tg_id', tgUser.id).maybeSingle();
