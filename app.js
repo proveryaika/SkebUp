@@ -268,180 +268,86 @@ boot();
 
 
 
-// === SKEBUP WALLET FULL MODULE (v19) ===
-const SKEB_SB_URL = "https://supabase.co";
-const SKEB_SB_KEY = "sb_publishable_Hwa6x8v15mc58nxzc0Kttg_pH_NXZ8A";
-const SKEB_EDGE_API = `${SKEB_SB_URL}/functions/v1/tg-bot`;
-const SKEB_TON_RATE = 130;
 
-function getSkebSupabase() {
+// === SKEBUP WALLET (v21) ===
+const SKEB_URL = "https://supabase.co";
+const SKEB_KEY = "sb_publishable_Hwa6x8v15mc58nxzc0Kttg_pH_NXZ8A";
+const SKEB_API = SKEB_URL + "/functions/v1/tg-bot";
+
+function getSb() {
   if (window.supabaseClient) return window.supabaseClient;
   if (typeof supabase !== "undefined" && supabase.from) return supabase;
-  if (window.supabase?.createClient && SKEB_SB_KEY) {
-    window.supabaseClient = window.supabase.createClient(SKEB_SB_URL, SKEB_SB_KEY);
+  if (window.supabase?.createClient && SKEB_KEY) {
+    window.supabaseClient = window.supabase.createClient(SKEB_URL, SKEB_KEY);
     return window.supabaseClient;
   }
   return null;
 }
-
-function getSkebUser() {
-  return window.Telegram?.WebApp?.initDataUnsafe?.user || { id: 8032877285, username: "baxwed" };
+function getU() {
+  const u = window.Telegram?.WebApp?.initDataUnsafe?.user;
+  if (u?.id) return u;
+  const id = Number((document.querySelector(".user-id,#profileId")?.textContent || "").replace(/\D/g, ""));
+  return { id: id || 0, username: "user" };
 }
-
-// --- ОТКРЫТИЕ И ЗАКРЫТИЕ МОДАЛОК ---
-window.closeWalletModals = function () {
-  ["depositModal", "withdrawModal", "promoModal"].forEach((id) => {
-    const el = document.getElementById(id);
-    if (el) el.classList.add("hidden");
-  });
-};
-
-window.openDepositModal = function () {
+window.closeWalletModals = () => ["depositModal","withdrawModal","promoModal"].forEach(i => document.getElementById(i)?.classList.add("hidden"));
+window.openDepositModal = () => {
   window.closeWalletModals();
-  const u = getSkebUser();
-  const memoEl = document.getElementById("tonMemoText");
-  if (memoEl && u.id) memoEl.textContent = `skeb_${u.id}`;
+  const u = getU(), el = document.getElementById("tonMemoText");
+  if (el && u.id) el.textContent = "skeb_" + u.id;
   window.recalcCryptoTon();
   document.getElementById("depositModal")?.classList.remove("hidden");
 };
-
-window.openWithdrawModal = function () {
-  window.closeWalletModals();
-  document.getElementById("withdrawModal")?.classList.remove("hidden");
+window.openWithdrawModal = () => { window.closeWalletModals(); document.getElementById("withdrawModal")?.classList.remove("hidden"); };
+window.openPromoModal = () => { window.closeWalletModals(); document.getElementById("promoModal")?.classList.remove("hidden"); };
+window.switchDepMethod = (m) => {
+  const s = m === "stars";
+  document.getElementById("depStarsPane")?.classList.toggle("hidden", !s);
+  document.getElementById("depCryptoPane")?.classList.toggle("hidden", s);
+  document.getElementById("depTabStars")?.classList.toggle("active", s);
+  document.getElementById("depTabCrypto")?.classList.toggle("active", !s);
 };
-
-window.openPromoModal = function () {
-  window.closeWalletModals();
-  document.getElementById("promoModal")?.classList.remove("hidden");
+window.setDepStars = (v) => { const i = document.getElementById("depStarsInput"); if (i) i.value = v; };
+window.recalcCryptoTon = () => {
+  const s = Number(document.getElementById("depCryptoStarsInput")?.value || 0);
+  const o = document.getElementById("cryptoTonNeed");
+  if (o) o.textContent = (s / 130).toFixed(3) + " TON";
 };
-
-window.switchDepMethod = function (method) {
-  const isStars = method === "stars";
-  document.getElementById("depStarsPane")?.classList.toggle("hidden", !isStars);
-  document.getElementById("depCryptoPane")?.classList.toggle("hidden", isStars);
-  document.getElementById("depTabStars")?.classList.toggle("active", isStars);
-  document.getElementById("depTabCrypto")?.classList.toggle("active", !isStars);
-};
-
-window.setDepStars = function (val) {
-  const inp = document.getElementById("depStarsInput");
-  if (inp) inp.value = val;
-};
-
-window.recalcCryptoTon = function () {
-  const stars = Number(document.getElementById("depCryptoStarsInput")?.value || 0);
-  const out = document.getElementById("cryptoTonNeed");
-  if (out) out.textContent = `${(stars / SKEB_TON_RATE).toFixed(3)} TON`;
-};
-
-window.copyTonDetails = function () {
-  const wallet = "UQDVnyA5v_uLgb7lh_JRe5RfPVhj0MebqrRt0LdlJkavsQuP";
+window.copyTonDetails = () => {
+  const w = "UQDVnyA5v_uLgb7lh_JRe5RfPVhj0MebqrRt0LdlJkavsQuP";
   const memo = document.getElementById("tonMemoText")?.textContent || "skeb_0";
-  navigator.clipboard?.writeText(`${wallet} | Memo: ${memo}`);
-  alert(`Скопировано!\nКошелёк: ${wallet}\nКомментарий: ${memo}`);
+  navigator.clipboard?.writeText(w);
+  alert("Кошелёк скопирован!\nКомментарий: " + memo);
 };
-
-// --- ДЕЙСТВИЯ КНОПОК ---
-window.payWithStars = async function () {
-  const u = getSkebUser();
-  const amount = Math.floor(Number(document.getElementById("depStarsInput")?.value || 0));
-  const btn = document.getElementById("payStarsBtn");
-  if (!amount || amount < 1) return alert("Введите сумму в ⭐");
-
-  if (btn) btn.disabled = true;
-  try {
-    const res = await fetch(`${SKEB_EDGE_API}/create-stars-invoice`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ user_id: u.id, amount }),
-    });
-    const data = await res.json();
-    if (data.ok && data.link && window.Telegram?.WebApp?.openInvoice) {
-      window.Telegram.WebApp.openInvoice(data.link, (status) => {
-        if (status === "paid") location.reload();
-      });
-    } else {
-      alert("Не удалось создать чек на оплату");
-    }
-  } catch (e) {
-    alert("Ошибка соединения с сервером");
-  } finally {
-    if (btn) btn.disabled = false;
-  }
+window.payWithStars = async () => {
+  const u = getU(), amt = Math.floor(Number(document.getElementById("depStarsInput")?.value || 0));
+  if (!amt || amt < 1) return alert("Введите сумму в ⭐");
+  const r = await fetch(SKEB_API + "/create-stars-invoice", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({user_id:u.id,amount:amt}) });
+  const d = await r.json();
+  if (d.ok && d.link && window.Telegram?.WebApp?.openInvoice) window.Telegram.WebApp.openInvoice(d.link, s => s === "paid" && location.reload());
+  else alert("Ошибка чека: " + (d.error || "проверь BOT_TOKEN"));
 };
-
-window.verifyTonPayment = async function () {
-  const u = getSkebUser();
-  const btn = document.getElementById("checkTonBtn");
-  if (btn) btn.disabled = true;
-  try {
-    const res = await fetch(`${SKEB_EDGE_API}/check-ton`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ user_id: u.id }),
-    });
-    const data = await res.json();
-    if (data.credited > 0) {
-      alert(`Зачислено ${data.credited} ⭐!`);
-      location.reload();
-    } else {
-      alert(`Перевод с комментарием skeb_${u.id} пока не найден. Подожди 15 секунд и нажми ещё раз.`);
-    }
-  } finally {
-    if (btn) btn.disabled = false;
-  }
+window.verifyTonPayment = async () => {
+  const u = getU();
+  const r = await fetch(SKEB_API + "/check-ton", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({user_id:u.id}) });
+  const d = await r.json();
+  if (d.credited > 0) { alert("Зачислено " + d.credited + " ⭐!"); location.reload(); }
+  else alert("Перевод skeb_" + u.id + " пока не найден. Подожди 15 сек.");
 };
-
-window.submitWithdrawStars = async function () {
-  const sb = getSkebSupabase();
-  if (!sb) return alert("База данных не подключена");
-  const u = getSkebUser();
-  const btn = document.getElementById("withdrawSubmitBtn");
-  const amount = Number(document.getElementById("withdrawStarsInput")?.value || 0);
-
-  if (btn) btn.disabled = true;
-  try {
-    const { data, error } = await sb.rpc("request_withdrawal", {
-      p_user_id: u.id,
-      p_amount: amount,
-    });
-    if (error || !data?.ok) {
-      alert(data?.error || "Ошибка вывода");
-    } else {
-      fetch(`${SKEB_EDGE_API}/notify-withdraw`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ user_id: u.id, username: u.username, amount, tx_id: data.tx_id }),
-      }).catch(() => {});
-      alert(`Заявка на вывод ${amount} ⭐ принята! Звёзды скоро поступят на аккаунт.`);
-      location.reload();
-    }
-  } finally {
-    if (btn) btn.disabled = false;
-  }
+window.submitWithdrawStars = async () => {
+  const sb = getSb(); if (!sb) return alert("Нет связи с базой");
+  const u = getU(), amt = Number(document.getElementById("withdrawStarsInput")?.value || 0);
+  const { data, error } = await sb.rpc("request_withdrawal", { p_user_id: u.id, p_amount: amt });
+  if (error) return alert("Ошибка базы: " + error.message);
+  if (!data?.ok) return alert(data?.error || "Ошибка вывода");
+  fetch(SKEB_API + "/notify-withdraw", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({user_id:u.id,username:u.username,amount:amt,tx_id:data.tx_id}) }).catch(()=>{});
+  alert("Заявка на вывод " + amt + " ⭐ создана!"); location.reload();
 };
-
-window.submitPromoCode = async function () {
-  const sb = getSkebSupabase();
-  if (!sb) return alert("База данных не подключена");
-  const u = getSkebUser();
-  const btn = document.getElementById("promoSubmitBtn");
-  const code = (document.getElementById("promoCodeInput")?.value || "").trim();
+window.submitPromoCode = async () => {
+  const sb = getSb(); if (!sb) return alert("Нет связи с базой");
+  const u = getU(), code = (document.getElementById("promoCodeInput")?.value || "").trim();
   if (!code) return alert("Введите промокод");
-
-  if (btn) btn.disabled = true;
-  try {
-    const { data, error } = await sb.rpc("activate_promo", {
-      p_user_id: u.id,
-      p_code: code,
-    });
-    if (error || !data?.ok) {
-      alert(data?.error || "Промокод недействителен");
-    } else {
-      alert(`Промокод активирован! Начислено +${data.reward} ⭐`);
-      location.reload();
-    }
-  } finally {
-    if (btn) btn.disabled = false;
-  }
+  const { data, error } = await sb.rpc("activate_promo", { p_user_id: u.id, p_code: code });
+  if (error) return alert("Ошибка базы: " + error.message);
+  if (!data?.ok) return alert(data?.error || "Промокод недействителен");
+  alert("Промокод активирован! +" + data.reward + " ⭐"); location.reload();
 };
