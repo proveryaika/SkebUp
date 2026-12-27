@@ -103,10 +103,10 @@ function updateBalanceDisplay(b) {
 }
 function updateUserStatsUI(u) {
   updateBalanceDisplay(u.balance);
-  document.getElementById('statDeposited').textContent = (Number(u.total_deposited) || 0).toFixed(2) + ' ' + starImg(13);
-  document.getElementById('statWithdrawn').textContent = (Number(u.total_withdrawn) || 0).toFixed(2) + ' ' + starImg(13);
-  document.getElementById('statLost').textContent = (Number(u.total_lost) || 0).toFixed(2) + ' ' + starImg(13);
-  document.getElementById('statCases').textContent = (Number(u.total_cases_spent) || 0).toFixed(2) + ' ' + starImg(13);
+  document.getElementById('statDeposited').innerHTML = (Number(u.total_deposited) || 0).toFixed(2) + ' ' + starImg(13);
+  document.getElementById('statWithdrawn').innerHTML = (Number(u.total_withdrawn) || 0).toFixed(2) + ' ' + starImg(13);
+  document.getElementById('statLost').innerHTML = (Number(u.total_lost) || 0).toFixed(2) + ' ' + starImg(13);
+  document.getElementById('statCases').innerHTML = (Number(u.total_cases_spent) || 0).toFixed(2) + ' ' + starImg(13);
 }
 function switchTab(tab) {
   document.querySelectorAll('.tab-content').forEach(e => e.classList.remove('active'));
@@ -196,7 +196,7 @@ async function spinCurrentCase() {
   });
   setTimeout(() => {
     updateBalanceDisplay(data.balance);
-    if (data.total_cases_spent !== undefined) document.getElementById('statCases').textContent = Number(data.total_cases_spent).toFixed(2) + ' ' + starImg(13);
+    if (data.total_cases_spent !== undefined) document.getElementById('statCases').innerHTML = Number(data.total_cases_spent).toFixed(2) + ' ' + starImg(13);
     const sum = wonList.reduce((s, x) => s + x.value, 0);
     ban.innerHTML = `Выпало (${caseMult} шт.) на сумму ${sum} ${starImg(14)}`;
     ban.classList.remove('hidden');
