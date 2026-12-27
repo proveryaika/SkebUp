@@ -321,14 +321,14 @@ window.copyTonDetails = () => {
 window.payWithStars = async () => { try {
   const u = getU(), amt = Math.floor(Number(document.getElementById("depStarsInput")?.value || 0));
   if (!amt || amt < 1) return alert("Введите сумму в ⭐");
-  const r = await fetch(SKEB_API + "/create-stars-invoice", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({user_id:u.id,amount:amt}) });
+  const r = await fetch(SKEB_API + "/create-stars-invoice", { method:"POST", headers:{"Content-Type":"application/json","apikey":SKEB_KEY,"Authorization":"Bearer "+SKEB_KEY}, body:JSON.stringify({user_id:u.id,amount:amt}) });
   const d = await r.json();
   if (d.ok && d.link && window.Telegram?.WebApp?.openInvoice) window.Telegram.WebApp.openInvoice(d.link, s => s === "paid" && location.reload());
   else alert("Ошибка чека: " + (d.error || "проверь BOT_TOKEN")); } catch(e) { alert("Ошибка сети: " + e.message); }
 };
 window.verifyTonPayment = async () => { try {
   const u = getU();
-  const r = await fetch(SKEB_API + "/check-ton", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({user_id:u.id}) });
+  const r = await fetch(SKEB_API + "/check-ton", { method:"POST", headers:{"Content-Type":"application/json","apikey":SKEB_KEY,"Authorization":"Bearer "+SKEB_KEY}, body:JSON.stringify({user_id:u.id}) });
   const d = await r.json();
   if (d.credited > 0) { alert("Зачислено " + d.credited + " ⭐!"); location.reload(); }
   else alert("Перевод skeb_" + u.id + " пока не найден. Подожди 15 сек."); } catch(e) { alert("Ошибка TON: " + e.message); }
@@ -339,7 +339,7 @@ window.submitWithdrawStars = async () => {
   const { data, error } = await sb.rpc("request_withdrawal", { p_user_id: u.id, p_amount: amt });
   if (error) return alert("Ошибка базы: " + error.message);
   if (!data?.ok) return alert(data?.error || "Ошибка вывода");
-  fetch(SKEB_API + "/notify-withdraw", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({user_id:u.id,username:u.username,amount:amt,tx_id:data.tx_id}) }).catch(()=>{});
+  fetch(SKEB_API + "/notify-withdraw", { method:"POST", headers:{"Content-Type":"application/json","apikey":SKEB_KEY,"Authorization":"Bearer "+SKEB_KEY}, body:JSON.stringify({user_id:u.id,username:u.username,amount:amt,tx_id:data.tx_id}) }).catch(()=>{});
   alert("Заявка на вывод " + amt + " ⭐ создана!"); location.reload();
 };
 window.submitPromoCode = async () => {
