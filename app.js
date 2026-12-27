@@ -264,3 +264,153 @@ async function boot() {
   setTimeout(hideSplash, 400);
 }
 boot();
+
+
+// === SKEBUP WALLET: DEPOSIT (STARS/TON), WITHDRAW & PROMOCODES (v18) ===
+const SKEB_SB_URL = "https://supabase.co";
+const SKEB_SB_KEY = "sb_publishable_Hwa6x8v15mc58nxzc0Kttg_pH_NXZ8A";
+const SKEB_EDGE_API = `${SKEB_SB_URL}/functions/v1/tg-bot`;
+const SKEB_TON_RATE = 130; // 1 TON = 130 ⭐
+
+function getSkebSupabase() {
+  if (window.supabaseClient) return window.supabaseClient;
+  if (typeof supabase !== "undefined" && supabase.from) return supabase;
+  if (window.supabase?.createClient && SKEB_SB_KEY) {
+    window.supabaseClient = window.supabase.createClient(SKEB_SB_URL, SKEB_SB_KEY);
+    return window.supabaseClient;
+  }
+  return null;
+}
+
+function getSkebUser() {
+  return window.Telegram?.WebApp?.initDataUnsafe?.user || { id: 0, username: "user" };
+}
+
+setInterval(() => {
+  const u = getSkebUser();
+  const memoEl = document.getElementById("tonMemoText");
+  if (u.id && memoEl && memoEl.textContent === "skeb_0") {
+    memoEl.textContent = `skeb_${u.id}`;
+  }
+}, 500);
+
+// 1. Пополнение: Telegram Stars
+window.payWithStars = async function () {
+  const u = getSkebUser();
+  const input = document.getElementById("depStarsInput");
+  const btn = document.getElementById("payStarsBtn");
+  const amount = Math.floor(Number(input?.value || 0));
+  if (!amount || amount < 1) return alert("Введите сумму в ⭐");
+
+  if (btn) btn.disabled = true;
+  try {
+    const res = await fetch(`${SKEB_EDGE_API}/create-stars-invoice`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ user_id: u.id, amount }),
+    });
+    const data = await res.json();
+    if (data.ok && data.link && window.Telegram?.WebApp?.openInvoice) {
+      window.Telegram.WebApp.openInvoice(data.link, (status) => {
+        if (status === "paid") location.reload();
+      });
+    } else {
+      alert("Не удалось создать чек на оплату");
+    }
+  } catch (e) {
+    alert("Ошибка сети при создании чека");
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+};
+
+// 2. Пересчёт Stars -> TON
+window.recalcCryptoTon = function () {
+  const stars = Number(document.getElementById("depCryptoStarsInput")?.value || 0);
+  const out = document.getElementById("cryptoTonNeed");
+  if (out) out.textContent = `${(stars / SKEB_TON_RATE).toFixed(3)} TON`;
+};
+
+// 3. Проверка оплаты TON
+window.verifyTonPayment = async function () {
+  const u = getSkebUser();
+  const btn = document.getElementById("checkTonBtn");
+  if (btn) btn.disabled = true;
+  try {
+    const res = await fetch(`${SKEB_EDGE_API}/check-ton`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ user_id: u.id }),
+    });
+    const data = await res.json();
+    if (data.credited > 0) {
+      alert(`Зачислено ${data.credited} ⭐!`);
+      location.reload();
+    } else {
+      alert(`Перевод с комментарием skeb_${u.id} пока не найден. Подожди 15 секунд и нажми ещё раз.`);
+    }
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+};
+
+// 4. Вывод средств (только в ⭐, минимум 15 ⭐)
+window.submitWithdrawStars = async function () {
+  const sb = getSkebSupabase();
+  if (!sb) return alert("База данных не подключена");
+  const u = getSkebUser();
+  const btn = document.getElementById("withdrawSubmitBtn");
+  const amount = Number(document.getElementById("withdrawStarsInput")?.value || 0);
+
+  if (btn) btn.disabled = true;
+  try {
+    const { data, error } = await sb.rpc("request_withdrawal", {
+      p_user_id: u.id,
+      p_amount: amount,
+    });
+    if (error || !data?.ok) {
+      alert(data?.error || "Ошибка вывода");
+    } else {
+      fetch(`${SKEB_EDGE_API}/notify-withdraw`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          user_id: u.id,
+          username: u.username,
+          amount,
+          tx_id: data.tx_id,
+        }),
+      }).catch(() => {});
+      alert(`Заявка на вывод ${amount} ⭐ принята! Звёзды скоро поступят на твой аккаунт.`);
+      location.reload();
+    }
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+};
+
+// 5. Активация промокода
+window.submitPromoCode = async function () {
+  const sb = getSkebSupabase();
+  if (!sb) return alert("База данных не подключена");
+  const u = getSkebUser();
+  const btn = document.getElementById("promoSubmitBtn");
+  const code = (document.getElementById("promoCodeInput")?.value || "").trim();
+  if (!code) return alert("Введите промокод");
+
+  if (btn) btn.disabled = true;
+  try {
+    const { data, error } = await sb.rpc("activate_promo", {
+      p_user_id: u.id,
+      p_code: code,
+    });
+    if (error || !data?.ok) {
+      alert(data?.error || "Промокод недействителен");
+    } else {
+      alert(`Промокод активирован! Начислено +${data.reward} ⭐`);
+      location.reload();
+    }
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+};
