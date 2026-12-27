@@ -38,7 +38,7 @@ let crashRunning = false, crashTimer = null, crashCurMult = 1.0, crashTarget = 1
 function setCrashBet(v) { if (!crashRunning) document.getElementById('crashBetInput').value = v; }
 
 function calcCrashPoint(betRub) {
-  if (Math.random() < 0.80) return +(1.00 + Math.random() * 0.90).toFixed(2);
+  if (Math.random() < 0.91) return +(1.00 + Math.random() * 0.90).toFixed(2);
   if (betRub > 75) return +(1.30 + Math.random() * 0.50).toFixed(2);
   if (betRub > 15) return +(2.00 + Math.random() * 0.10).toFixed(2);
   return +(3.50 + Math.random() * 1.80).toFixed(2);
