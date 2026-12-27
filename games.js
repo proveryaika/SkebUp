@@ -18,6 +18,8 @@ function openGameView(name) {
   document.getElementById('gameUpgradeBox').classList.toggle('hidden', name !== 'upgrade');
   document.getElementById('gameMinesBox').classList.toggle('hidden', name !== 'mines');
   document.getElementById('gamePlinkoBox').classList.toggle('hidden', name !== 'plinko');
+  document.getElementById('gameWheelBox').classList.toggle('hidden', name !== 'wheel');
+  if (name === 'wheel') initFortuneWheelView();
   if (name === 'plinko') initPlinkoScene();
   if (name === 'crash') initCrashSpace();
   if (name === 'upgrade') loadInventory();
@@ -25,11 +27,12 @@ function openGameView(name) {
 }
 
 function backToGamesLobby() {
-  if (crashRunning || minesActive || plinkoActiveBalls > 0) return showToast('Заверши текущий раунд');
+  if (crashRunning || minesActive || plinkoActiveBalls > 0 || wheelSpinning) return showToast('Заверши текущий раунд');
   document.getElementById('gameCrashBox').classList.add('hidden');
   document.getElementById('gameUpgradeBox').classList.add('hidden');
   document.getElementById('gameMinesBox').classList.add('hidden');
   document.getElementById('gamePlinkoBox').classList.add('hidden');
+  document.getElementById('gameWheelBox').classList.add('hidden');
   document.getElementById('gamesLobby').classList.remove('hidden');
 }
 

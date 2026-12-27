@@ -6,7 +6,7 @@
   <title>SkebUp</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="style.css?v=45" />
+  <link rel="stylesheet" href="style.css?v=46" />
 </head>
 <body>
   <div id="splashScreen" class="splash-screen">
@@ -51,6 +51,10 @@
         <div class="big-game-card" onclick="openGameView('plinko')">
           <div class="big-game-info"><h3>Плинко</h3><p>Бросай 3D-шар через пирамиду в ячейки с иксами</p><span class="g-play-pill">Играть</span></div>
           <div class="big-game-art"><svg width="76" height="64" viewBox="0 0 76 64" fill="none"><rect width="76" height="64" rx="14" fill="#1e293b"/><circle cx="38" cy="15" r="5" fill="#60a5fa"/><circle cx="32" cy="27" r="2.5" fill="#94a3b8"/><circle cx="44" cy="27" r="2.5" fill="#94a3b8"/><circle cx="26" cy="39" r="2.5" fill="#94a3b8"/><circle cx="38" cy="39" r="2.5" fill="#94a3b8"/><circle cx="50" cy="39" r="2.5" fill="#94a3b8"/><rect x="18" y="48" width="12" height="8" rx="3" fill="#2563eb"/><rect x="32" y="48" width="12" height="8" rx="3" fill="#334155"/><rect x="46" y="48" width="12" height="8" rx="3" fill="#2563eb"/></svg></div>
+        </div>
+        <div class="big-game-card" onclick="openGameView('wheel')">
+          <div class="big-game-info"><h3>Колесо Фортуны</h3><p>Бесплатный спин раз в 24 часа за подписку на канал</p><span class="g-play-pill">Крутить</span></div>
+          <div class="big-game-art"><svg width="76" height="64" viewBox="0 0 76 64" fill="none"><rect width="76" height="64" rx="14" fill="#1e293b"/><circle cx="38" cy="32" r="21" stroke="#f59e0b" stroke-width="4" fill="#2563eb"/><path d="M38 11V53M17 32H59M23 17L53 47M53 17L23 47" stroke="#1e293b" stroke-width="2"/><circle cx="38" cy="32" r="6" fill="#f8fafc"/><polygon points="38,6 42,13 34,13" fill="#e2e8f0"/></svg></div>
         </div>
       </div>
       <div id="gameCrashBox" class="game-box hidden">
@@ -330,6 +334,6 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
-  <script src="art.js?v=45"></script><script src="plinko.js?v=45"></script><script src="crash.js?v=45"></script><script src="games.js?v=45"></script><script src="rating.js?v=45"></script><script src="support.js?v=45"></script><script src="app.js?v=45"></script>
+  <script src="art.js?v=46"></script><script src="plinko.js?v=46"></script><script src="crash.js?v=46"></script><script src="wheel.js?v=46"></script><script src="games.js?v=46"></script><script src="rating.js?v=46"></script><script src="support.js?v=46"></script><script src="app.js?v=46"></script>
 </body>
 </html>
