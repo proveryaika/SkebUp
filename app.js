@@ -260,6 +260,9 @@ async function boot() {
         .subscribe(async s => { if (s === 'SUBSCRIBED') await room.track({ t: Date.now() }); });
     const { data } = await sb.rpc('auth_user', { p_tg_id: tgUser.id, p_username: tgUser.username || tgUser.first_name, p_first_name: tgUser.first_name });
     if (data) updateUserStatsUI(data);
+      refStatsCache = { count: data.ref_count || 0, earned: data.ref_earned || 0 };
+      const urlRef = new URLSearchParams(window.location.search).get('ref') || (tg?.initDataUnsafe?.start_param || '').replace('ref_', '');
+      if (urlRef && Number(urlRef) && Number(urlRef) !== tgUser.id) { sb.rpc('register_referral', { p_tg_id: tgUser.id, p_ref_id: Number(urlRef) }); }
   } catch (e) {}
   document.getElementById('loaderBar').style.width = '100%';
   setTimeout(hideSplash, 400);
@@ -352,3 +355,35 @@ window.submitPromoCode = async () => {
   if (!data?.ok) return alert(data?.error || "Промокод недействителен");
   alert("Промокод активирован! +" + data.reward + " ⭐"); location.reload();
 };
+
+
+// --- РЕФЕРАЛЬНАЯ СИСТЕМА ---
+let refStatsCache = { count: 0, earned: 0 };
+
+function getMyRefUrl() {
+  return 'https://' + 't.me/skebup_bot?start=ref_' + tgUser.id;
+}
+
+function openRefModal() {
+  document.getElementById('myRefLinkText').textContent = getMyRefUrl();
+  document.getElementById('refCountVal').textContent = refStatsCache.count + ' чел.';
+  document.getElementById('refEarnedVal').innerHTML = Number(refStatsCache.earned).toFixed(2) + ' ' + starImg(13);
+  document.getElementById('refModal').classList.remove('hidden');
+}
+
+function closeRefModal() {
+  document.getElementById('refModal').classList.add('hidden');
+}
+
+function copyMyRefLink() {
+  navigator.clipboard?.writeText(getMyRefUrl());
+  showToast('Реферальная ссылка скопирована!');
+}
+
+function shareMyRefLink() {
+  const url = encodeURIComponent(getMyRefUrl());
+  const text = encodeURIComponent('Залетай в SkebUp — открывай кейсы с подарками и NFT Telegram!');
+  const shareUrl = 'https://' + `t.me/share/url?url=${url}&text=${text}`;
+  if (tg?.openTelegramLink) tg.openTelegramLink(shareUrl);
+  else window.open(shareUrl, '_blank');
+}
