@@ -198,7 +198,7 @@ async function spinCurrentCase() {
     updateBalanceDisplay(data.balance);
     if (data.total_cases_spent !== undefined) document.getElementById('statCases').textContent = Number(data.total_cases_spent).toFixed(2) + ' ' + starImg(13);
     const sum = wonList.reduce((s, x) => s + x.value, 0);
-    ban.textContent = `Выпало (${caseMult} шт.) на сумму ${sum} ${starImg(14)}`;
+    ban.innerHTML = `Выпало (${caseMult} шт.) на сумму ${sum} ${starImg(14)}`;
     ban.classList.remove('hidden');
     isSpinning = false; btn.disabled = false;
   }, spinSec * 1000 + 120);
