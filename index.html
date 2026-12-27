@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>SkebUp</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="style.css?v=48" />
+  <script src="sb-lite.js?v=50"></script>
+  <link rel="stylesheet" href="style.css?v=50" />
 </head>
 <body>
   <div id="splashScreen" class="splash-screen">
@@ -354,6 +354,14 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
-  <script src="art.js?v=48"></script><script src="plinko.js?v=48"></script><script src="crash.js?v=48"></script><script src="wheel.js?v=48"></script><script src="games.js?v=48"></script><script src="rating.js?v=48"></script><script src="support.js?v=48"></script><script src="app.js?v=48"></script>
+  <script src="art.js?v=50"></script><script src="plinko.js?v=50"></script><script src="crash.js?v=50"></script><script src="wheel.js?v=50"></script><script src="games.js?v=50"></script><script src="rating.js?v=50"></script><script src="support.js?v=50"></script><script src="app.js?v=50"></script>
+<script>
+setTimeout(function() {
+  var sp = document.getElementById('splashScreen');
+  var ap = document.getElementById('app');
+  if (sp) sp.style.display = 'none';
+  if (ap) ap.classList.remove('hidden');
+}, 1200);
+</script>
 </body>
 </html>
