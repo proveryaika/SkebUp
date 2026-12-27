@@ -98,7 +98,7 @@ function applyUpgChance(pct) {
   const all = getAllUpgTargets();
   const best = all.reduce((prev, cur) => Math.abs(cur.value - targetVal) < Math.abs(prev.value - targetVal) ? cur : prev);
   upgSelectedTarget = best;
-  document.getElementById('upgTargetLabel').textContent = `${best.name} (${best.value} ⭐)`;
+  document.getElementById('upgTargetLabel').innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;">${getItemArt(best.name, best.type, 30)}<span>${best.name}</span><small style="color:#fbbf24;">${best.value} ${starImg(11)}</small></div>`;
   recalcUpgChance();
 }
 function openUpgPicker(side) {
@@ -107,23 +107,23 @@ function openUpgPicker(side) {
   box.classList.remove('hidden');
   if (side === 'my') {
     if (!inventoryItems.length) { box.innerHTML = '<div style="font-size:12px;color:#9ca3af;text-align:center">Инвентарь пуст</div>'; return; }
-    box.innerHTML = inventoryItems.map(it => `<div class="upg-pick-row" onclick="selectUpgMy(${it.id})"><span>${it.item_name}</span><b>${it.sell_price} ⭐</b></div>`).join('');
+    box.innerHTML = inventoryItems.map(it => `<div class="upg-pick-row" onclick="selectUpgMy(${it.id})"><div style="display:flex;align-items:center;gap:8px;">${getItemArt(it.item_name, it.item_type, 26)}<span>${it.item_name}</span></div><b>${it.sell_price} ${starImg(12)}</b></div>`).join('');
   } else {
     const minP = upgSelectedMy ? Number(upgSelectedMy.sell_price) * 1.1 : 20;
     const list = getAllUpgTargets().filter(t => t.value >= minP);
-    box.innerHTML = list.map(t => `<div class="upg-pick-row" onclick='selectUpgTarget(${JSON.stringify(t)})'><span>${t.name}</span><b>${t.value} ⭐</b></div>`).join('');
+    box.innerHTML = list.map(t => `<div class="upg-pick-row" onclick='selectUpgTarget(${JSON.stringify(t)})'><div style="display:flex;align-items:center;gap:8px;">${getItemArt(t.name, t.type, 26)}<span>${t.name}</span></div><b>${t.value} ${starImg(12)}</b></div>`).join('');
   }
 }
 function selectUpgMy(id) {
   upgSelectedMy = inventoryItems.find(x => x.id === id) || null;
   upgForcedChance = null;
-  document.getElementById('upgMyLabel').textContent = upgSelectedMy ? `${upgSelectedMy.item_name} (${upgSelectedMy.sell_price} ⭐)` : 'Выбрать';
+  document.getElementById('upgMyLabel').innerHTML = upgSelectedMy ? `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;">${getItemArt(upgSelectedMy.item_name, upgSelectedMy.item_type, 30)}<span>${upgSelectedMy.item_name}</span><small style="color:#fbbf24;">${upgSelectedMy.sell_price} ${starImg(11)}</small></div>` : 'Выбрать';
   document.getElementById('upgPickerList').classList.add('hidden');
   recalcUpgChance();
 }
 function selectUpgTarget(t) {
   upgSelectedTarget = t; upgForcedChance = null;
-  document.getElementById('upgTargetLabel').textContent = `${t.name} (${t.value} ⭐)`;
+  document.getElementById('upgTargetLabel').innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;">${getItemArt(t.name, t.type, 30)}<span>${t.name}</span><small style="color:#fbbf24;">${t.value} ${starImg(11)}</small></div>`;
   document.getElementById('upgPickerList').classList.add('hidden');
   recalcUpgChance();
 }

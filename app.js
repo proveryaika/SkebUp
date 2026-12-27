@@ -103,10 +103,10 @@ function updateBalanceDisplay(b) {
 }
 function updateUserStatsUI(u) {
   updateBalanceDisplay(u.balance);
-  document.getElementById('statDeposited').textContent = (Number(u.total_deposited) || 0).toFixed(2) + ' ⭐';
-  document.getElementById('statWithdrawn').textContent = (Number(u.total_withdrawn) || 0).toFixed(2) + ' ⭐';
-  document.getElementById('statLost').textContent = (Number(u.total_lost) || 0).toFixed(2) + ' ⭐';
-  document.getElementById('statCases').textContent = (Number(u.total_cases_spent) || 0).toFixed(2) + ' ⭐';
+  document.getElementById('statDeposited').textContent = (Number(u.total_deposited) || 0).toFixed(2) + ' ' + starImg(13);
+  document.getElementById('statWithdrawn').textContent = (Number(u.total_withdrawn) || 0).toFixed(2) + ' ' + starImg(13);
+  document.getElementById('statLost').textContent = (Number(u.total_lost) || 0).toFixed(2) + ' ' + starImg(13);
+  document.getElementById('statCases').textContent = (Number(u.total_cases_spent) || 0).toFixed(2) + ' ' + starImg(13);
 }
 function switchTab(tab) {
   document.querySelectorAll('.tab-content').forEach(e => e.classList.remove('active'));
@@ -122,7 +122,7 @@ function renderCasesGrid() {
       <span class="case-tier-tag ${c.hasNft ? 'nft-tier' : ''}">${c.hasNft ? 'STARS + NFT' : 'STARS + ПОДАРКИ'}</span>
       <div class="case-art">${renderCaseArt(c.idx, c.hasNft)}</div>
       <div class="case-title">${c.title}</div>
-      <div class="case-price-pill">${c.price} ⭐</div>
+      <div class="case-price-pill">${c.price} ${starImg(13)}</div>
     </div>`).join('');
 }
 function setCaseMult(m) {
@@ -145,7 +145,7 @@ function buildMultiRoulettes(drops, wonList) {
     let itemsHtml = '';
     for (let i = 0; i < 36; i++) {
       const it = (i === 28 && winItem) ? winItem : drops[Math.floor(Math.random() * drops.length)];
-      itemsHtml += `<div class="r-item ${it.type === 'nft' ? 'nft' : ''}">${renderItemSvg(it.icon, 22)}<small>${it.name}</small></div>`;
+      itemsHtml += `<div class="r-item ${it.type === 'nft' ? 'nft' : ''}">${getItemArt(it.name, it.type, 30)}<small>${it.name}</small></div>`;
     }
     html += `<div class="roulette-box"><div class="roulette-pointer"></div><div class="roulette-track" id="rTrack_${r}">${itemsHtml}</div></div>`;
   }
@@ -163,7 +163,7 @@ function openCaseModal(id) {
   document.getElementById('spinCaseBtn').disabled = false;
   buildMultiRoulettes(activeCase.drops, []);
   document.getElementById('modalDropsList').innerHTML = activeCase.drops.map(d =>
-    `<div class="drop-chip ${d.type === 'nft' ? 'nft' : ''}">${renderItemSvg(d.icon, 20)}<span class="d-name">${d.name}</span><span class="d-val">${d.value} ⭐</span></div>`
+    `<div class="drop-chip ${d.type === 'nft' ? 'nft' : ''}">${getItemArt(d.name, d.type, 32)}<span class="d-name">${d.name}</span><span class="d-val">${d.value} ${starImg(11)}</span></div>`
   ).join('');
   document.getElementById('caseModal').classList.remove('hidden');
 }
@@ -196,9 +196,9 @@ async function spinCurrentCase() {
   });
   setTimeout(() => {
     updateBalanceDisplay(data.balance);
-    if (data.total_cases_spent !== undefined) document.getElementById('statCases').textContent = Number(data.total_cases_spent).toFixed(2) + ' ⭐';
+    if (data.total_cases_spent !== undefined) document.getElementById('statCases').textContent = Number(data.total_cases_spent).toFixed(2) + ' ' + starImg(13);
     const sum = wonList.reduce((s, x) => s + x.value, 0);
-    ban.textContent = `Выпало (${caseMult} шт.) на сумму ${sum} ⭐`;
+    ban.textContent = `Выпало (${caseMult} шт.) на сумму ${sum} ${starImg(14)}`;
     ban.classList.remove('hidden');
     isSpinning = false; btn.disabled = false;
   }, spinSec * 1000 + 120);
@@ -224,8 +224,8 @@ function renderInventory() {
   const list = inventoryItems.filter(i => i.item_type === currentInvCategory);
   document.getElementById('inventoryGrid').innerHTML = list.length ? list.map(it => `
     <div class="inv-card ${it.item_type === 'nft' ? 'nft-card' : ''}">
-      ${renderItemSvg(it.item_type, 32)}<div class="inv-name">${it.item_name}</div>
-      <button type="button" class="sell-one-btn" onclick="sellSingleItem(${it.id})">Продать за ${Number(it.sell_price).toFixed(0)} ⭐</button>
+      ${getItemArt(it.item_name, it.item_type, 46)}<div class="inv-name">${it.item_name}</div>
+      <button type="button" class="sell-one-btn" onclick="sellSingleItem(${it.id})">Продать за ${Number(it.sell_price).toFixed(0)} ${starImg(12)}</button>
     </div>`).join('') : `<div class="inv-empty">${currentInvCategory === 'nft' ? 'NFT пока нет' : 'Обычных подарков пока нет'}</div>`;
 }
 async function sellSingleItem(id) {
