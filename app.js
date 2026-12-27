@@ -270,7 +270,7 @@ boot();
 
 
 // === SKEBUP WALLET (v21) ===
-const SKEB_URL = "https://supabase.co";
+const SKEB_URL = "https://saletpdeomcsjljzqubp.supabase.co";
 const SKEB_KEY = "sb_publishable_Hwa6x8v15mc58nxzc0Kttg_pH_NXZ8A";
 const SKEB_API = SKEB_URL + "/functions/v1/tg-bot";
 
@@ -318,20 +318,20 @@ window.copyTonDetails = () => {
   navigator.clipboard?.writeText(w);
   alert("Кошелёк скопирован!\nКомментарий: " + memo);
 };
-window.payWithStars = async () => {
+window.payWithStars = async () => { try {
   const u = getU(), amt = Math.floor(Number(document.getElementById("depStarsInput")?.value || 0));
   if (!amt || amt < 1) return alert("Введите сумму в ⭐");
   const r = await fetch(SKEB_API + "/create-stars-invoice", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({user_id:u.id,amount:amt}) });
   const d = await r.json();
   if (d.ok && d.link && window.Telegram?.WebApp?.openInvoice) window.Telegram.WebApp.openInvoice(d.link, s => s === "paid" && location.reload());
-  else alert("Ошибка чека: " + (d.error || "проверь BOT_TOKEN"));
+  else alert("Ошибка чека: " + (d.error || "проверь BOT_TOKEN")); } catch(e) { alert("Ошибка сети: " + e.message); }
 };
-window.verifyTonPayment = async () => {
+window.verifyTonPayment = async () => { try {
   const u = getU();
   const r = await fetch(SKEB_API + "/check-ton", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({user_id:u.id}) });
   const d = await r.json();
   if (d.credited > 0) { alert("Зачислено " + d.credited + " ⭐!"); location.reload(); }
-  else alert("Перевод skeb_" + u.id + " пока не найден. Подожди 15 сек.");
+  else alert("Перевод skeb_" + u.id + " пока не найден. Подожди 15 сек."); } catch(e) { alert("Ошибка TON: " + e.message); }
 };
 window.submitWithdrawStars = async () => {
   const sb = getSb(); if (!sb) return alert("Нет связи с базой");
