@@ -1,41 +1,70 @@
-const CUSTOM_STAR_LINK = 'https://' + 'share.google/U76AUr3iEbnLJGv6L';
-
 const GOLD_STAR_SVG = (s) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><defs><linearGradient id="tgStarG" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#FDE047"/><stop offset="0.5" stop-color="#F59E0B"/><stop offset="1" stop-color="#D97706"/></linearGradient></defs><path d="M12 1.8l3.05 6.45 7.1.95-5.18 4.95 1.28 7.05L12 17.85 5.75 21.2l1.28-7.05L1.85 9.2l7.1-.95L12 1.8z" fill="url(#tgStarG)" stroke="#FEF08A" stroke-width="0.8" stroke-linejoin="round"/></svg>`;
 
 function starImg(size = 15) {
-  return `<span class="c-star" style="width:${size}px;height:${size}px;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;flex-shrink:0;"><img src="${CUSTOM_STAR_LINK}" style="width:100%;height:100%;object-fit:contain;" onerror="this.parentNode.innerHTML=GOLD_STAR_SVG(${size})" /></span>`;
+  return `<span class="c-star" style="width:${size}px;height:${size}px;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;flex-shrink:0;">${GOLD_STAR_SVG(size)}</span>`;
 }
 
-function getItemArt(name, type = 'gift', size = 34) {
+// Официальные ID и slug-имена реальных подарков и NFT Telegram (cdn.changes.tg + https://fragment.com)
+const TG_REAL_MEDIA = {
+  // Обычные подарки Telegram
+  'сердце': { slug: 'heart', id: '5170145012310081615' },
+  'мишка': { slug: 'bear', id: '5170233102089322756' },
+  'подарок': { slug: 'giftbox', id: '5170250947678437525' },
+  'роза': { slug: 'rose', id: '5168103777563050263' },
+  'торт': { slug: 'cake', id: '5170144170496491616' },
+  'букет': { slug: 'bouquet', id: '5170314324215857265' },
+  'ракета': { slug: 'rocket', id: '5170564780938756245' },
+  'кубок': { slug: 'trophy', id: '5168043875654172773' },
+  'кольцо': { slug: 'ring', id: '5170690322832818290' },
+  'алмаз': { slug: 'diamond', id: '5170521118301225164' },
+
+  // Коллекционные NFT Telegram (Fragment / Changes.tg)
+  'lol pop': { frag: 'lolpop-1', slug: 'LolPop' },
+  'homemade cake': { frag: 'homemadecake-1', slug: 'HomemadeCake' },
+  'cookie heart': { frag: 'cookieheart-1', slug: 'CookieHeart' },
+  'b-day candle': { frag: 'bdaycandle-1', slug: 'BDayCandle' },
+  'desk calendar': { frag: 'deskcalendar-1', slug: 'DeskCalendar' },
+  'lunar snake': { frag: 'lunarsnake-1', slug: 'LunarSnake' },
+  'star notepad': { frag: 'starnotepad-1', slug: 'StarNotepad' },
+  'skull flower': { frag: 'skullflower-1', slug: 'SkullFlower' },
+  'vintage cigar': { frag: 'vintagecigar-1', slug: 'VintageCigar' },
+  'magic potion': { frag: 'magicpotion-1', slug: 'MagicPotion' },
+  'signet ring': { frag: 'signetring-1', slug: 'SignetRing' },
+  'swiss watch': { frag: 'swisswatch-1', slug: 'SwissWatch' },
+  'astral shard': { frag: 'astralshard-1', slug: 'AstralShard' },
+  'precious peach': { frag: 'preciouspeach-1', slug: 'PreciousPeach' },
+  'durov cap': { frag: 'durovscap-1', slug: 'DurovsCap' },
+  'plush pepe': { frag: 'plushpepe-1', slug: 'PlushPepe' }
+};
+
+function getItemArt(name, type = 'gift', size = 42) {
   const n = String(name || '').toLowerCase();
   if (type === 'stars' || n.includes('stars')) return starImg(size);
 
-  const box = (bg, border, svg) => `<div style="width:${size}px;height:${size}px;border-radius:10px;background:${bg};border:1px solid ${border};display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="${Math.round(size*0.76)}" height="${Math.round(size*0.76)}" viewBox="0 0 32 32" fill="none">${svg}</svg></div>`;
+  let found = null;
+  for (const key of Object.keys(TG_REAL_MEDIA)) {
+    if (n.includes(key)) { found = TG_REAL_MEDIA[key]; break; }
+  }
 
-  // 10 обычных подарков Telegram
-  if (n.includes('сердце') || n.includes('heart')) return box('rgba(244,63,94,0.16)', 'rgba(244,63,94,0.35)', '<path d="M16 27S5 19.5 5 11.5C5 8 7.8 5.5 11 5.5c2.1 0 4 1.1 5 2.8 1-1.7 2.9-2.8 5-2.8 3.2 0 6 2.5 6 6C27 19.5 16 27 16 27z" fill="#fb7185"/><path d="M9.5 9.5c1-1.2 2.5-1.5 3.5-1" stroke="#ffe4e6" stroke-width="1.8" stroke-linecap="round"/>');
-  if (n.includes('мишка')) return box('rgba(217,119,6,0.18)', 'rgba(245,158,11,0.35)', '<circle cx="9" cy="9" r="3.8" fill="#d97706"/><circle cx="23" cy="9" r="3.8" fill="#d97706"/><circle cx="16" cy="17.5" r="9.2" fill="#f59e0b"/><ellipse cx="16" cy="19.5" rx="4.2" ry="3.4" fill="#fde68a"/><circle cx="12.8" cy="15" r="1.4" fill="#1e293b"/><circle cx="19.2" cy="15" r="1.4" fill="#1e293b"/><circle cx="16" cy="18.2" r="1.5" fill="#78350f"/>');
-  if (n.includes('роза')) return box('rgba(225,29,72,0.16)', 'rgba(244,63,94,0.35)', '<path d="M16 16v12M16 22l5-3M16 24l-5-3" stroke="#22c55e" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="11" r="6.5" fill="#f43f5e"/><path d="M11.5 10c2.5-3.2 6.5-3.2 9 0" stroke="#fecdd3" stroke-width="1.6" stroke-linecap="round"/>');
-  if (n.includes('торт') || n.includes('cake')) return box('rgba(236,72,153,0.16)', 'rgba(244,114,182,0.35)', '<rect x="5" y="15" width="22" height="11" rx="3" fill="#f472b6"/><path d="M5 18.5c3.5 2 5.5-2 9 0s5.5-2 9 0 4-1 4-1" stroke="#fff" stroke-width="2"/><rect x="15" y="8" width="2" height="7" fill="#fde047"/><circle cx="16" cy="6" r="2.2" fill="#fb923c"/>');
-  if (n.includes('букет')) return box('rgba(168,85,247,0.16)', 'rgba(192,132,252,0.35)', '<polygon points="10,16 22,16 18,28 14,28" fill="#c084fc"/><circle cx="11.5" cy="12" r="4.2" fill="#fb7185"/><circle cx="20.5" cy="12" r="4.2" fill="#f472b6"/><circle cx="16" cy="8.5" r="4.2" fill="#fde047"/>');
-  if (n.includes('ракета')) return box('rgba(59,130,246,0.18)', 'rgba(96,165,250,0.38)', '<path d="M16 3.5c5.2 4.2 7.2 10.5 6.2 17.5H9.8C8.8 14 10.8 7.7 16 3.5z" fill="#60a5fa"/><circle cx="16" cy="14" r="3.2" fill="#eff6ff"/><path d="M9.8 18l-4.3 5h4.3M22.2 18l4.3 5h-4.3M13 21l3 6.5 3-6.5" fill="#f97316"/>');
-  if (n.includes('кубок')) return box('rgba(234,179,8,0.18)', 'rgba(250,204,21,0.38)', '<path d="M9 5.5h14v7.5c0 4-3 7-7 7s-7-3-7-7V5.5z" fill="#facc15"/><path d="M16 20v5.5M10.5 25.5h11" stroke="#eab308" stroke-width="2.6" stroke-linecap="round"/><path d="M9 8H5.5c0 4 2.2 5.2 3.5 5.2M23 8h3.5c0 4-2.2 5.2-3.5 5.2" stroke="#fde047" stroke-width="2"/>');
-  if (n.includes('кольцо') || n.includes('ring')) return box('rgba(56,189,248,0.18)', 'rgba(56,189,248,0.38)', '<circle cx="16" cy="19.5" r="7" stroke="#facc15" stroke-width="2.8"/><polygon points="16,4.5 21.5,9 16,13.5 10.5,9" fill="#38bdf8"/>');
-  if (n.includes('алмаз') || n.includes('shard')) return box('rgba(14,165,233,0.2)', 'rgba(56,189,248,0.42)', '<polygon points="9.5,5.5 22.5,5.5 27.5,13 16,27.5 4.5,13" fill="#38bdf8"/><polygon points="9.5,5.5 16,13 22.5,5.5" fill="#bae6fd"/>');
+  const h1 = 'https://' + 'https://fragment.com';
+  const h2 = 'https://' + 'cdn.changes.tg/gifts/originals/';
+  const h3 = 'https://' + 'cdn.changes.tg/gifts/models/';
 
-  // 16 уникальных NFT Telegram
-  if (n.includes('pepe')) return box('rgba(34,197,94,0.22)', 'rgba(74,222,128,0.45)', '<ellipse cx="16" cy="19.5" rx="10.5" ry="7.2" fill="#22c55e"/><circle cx="11.5" cy="12" r="3.8" fill="#4ade80"/><circle cx="20.5" cy="12" r="3.8" fill="#4ade80"/><circle cx="11.5" cy="12" r="1.6" fill="#0f172a"/><circle cx="20.5" cy="12" r="1.6" fill="#0f172a"/><path d="M10.5 21.5c3.5 2.2 7.5 2.2 11 0" stroke="#14532d" stroke-width="2.2" stroke-linecap="round"/>');
-  if (n.includes('cap') || n.includes('durov')) return box('rgba(148,163,184,0.2)', 'rgba(148,163,184,0.42)', '<path d="M6.5 18.5c0-6.2 4.2-10.5 9.5-10.5s9.5 4.3 9.5 10.5H6.5z" fill="#334155"/><path d="M16 18.5h12.5c0 3.2-3.2 4.2-12.5 4.2H6.5v-4.2H16z" fill="#64748b"/>');
-  if (n.includes('peach')) return box('rgba(251,146,60,0.22)', 'rgba(251,146,60,0.45)', '<circle cx="13.5" cy="18.5" r="8.2" fill="#fb923c"/><circle cx="19.5" cy="18.5" r="7.2" fill="#f97316"/><path d="M16 10c1.2-4.2 5.2-5.2 6.5-3.2-2.2 2.2-4.2 3.2-6.5 3.2z" fill="#22c55e"/>');
-  if (n.includes('watch')) return box('rgba(234,179,8,0.2)', 'rgba(250,204,21,0.42)', '<rect x="12" y="2.5" width="8" height="27" rx="2" fill="#78350f"/><circle cx="16" cy="16" r="8.5" fill="#1e293b" stroke="#facc15" stroke-width="2.6"/><path d="M16 10.5v5.5l3.2 2.2" stroke="#facc15" stroke-width="2.2" stroke-linecap="round"/>');
-  if (n.includes('potion')) return box('rgba(168,85,247,0.22)', 'rgba(192,132,252,0.45)', '<rect x="13" y="4.5" width="6" height="4.5" rx="1" fill="#cbd5e1"/><circle cx="16" cy="19.5" r="8.5" fill="#9333ea"/><circle cx="13.5" cy="17" r="2.2" fill="#e9d5ff"/>');
-  if (n.includes('cigar')) return box('rgba(180,83,9,0.22)', 'rgba(217,119,6,0.45)', '<rect x="5.5" y="18.5" width="18.5" height="5.2" rx="2" transform="rotate(-20 5.5 18.5)" fill="#b45309"/><circle cx="24.5" cy="13" r="2.6" fill="#ef4444"/><path d="M25.5 8.5c1-2 0-4 2-5" stroke="#9ca3af" stroke-width="1.6" stroke-linecap="round"/>');
-  if (n.includes('skull')) return box('rgba(244,63,94,0.2)', 'rgba(251,113,133,0.42)', '<circle cx="16" cy="14" r="7.5" fill="#f1f5f9"/><rect x="11.5" y="19" width="9" height="5.5" rx="2" fill="#f1f5f9"/><circle cx="13.2" cy="14" r="1.9" fill="#0f172a"/><circle cx="18.8" cy="14" r="1.9" fill="#0f172a"/>');
-  if (n.includes('snake')) return box('rgba(16,185,129,0.22)', 'rgba(52,211,153,0.45)', '<path d="M9.5 25c0-5.5 13-4.5 13-9.5s-11-4.5-11-9.5" stroke="#10b981" stroke-width="4.2" stroke-linecap="round"/><circle cx="11.5" cy="6" r="2.8" fill="#34d399"/>');
-  if (n.includes('lol pop')) return box('rgba(236,72,153,0.2)', 'rgba(244,114,182,0.42)', '<path d="M16 17.5v10" stroke="#e2e8f0" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="12" r="7.5" fill="#ec4899"/><circle cx="16" cy="12" r="3.6" stroke="#fbcfe8" stroke-width="2"/>');
-  if (n.includes('candle')) return box('rgba(245,158,11,0.2)', 'rgba(251,191,36,0.42)', '<rect x="11.5" y="13" width="9" height="14" rx="2" fill="#f87171"/><path d="M16 4.5c2.2 3.2 2.2 5.2 0 7.5-2.2-2.3-2.2-4.3 0-7.5z" fill="#fbbf24"/>');
-  if (n.includes('calendar') || n.includes('notepad')) return box('rgba(99,102,241,0.2)', 'rgba(129,140,248,0.42)', '<rect x="6.5" y="6.5" width="19" height="20" rx="3" fill="#818cf8"/><rect x="6.5" y="6.5" width="19" height="6.5" rx="2" fill="#4f46e5"/><circle cx="16" cy="19.5" r="3.2" fill="#fff"/>');
+  let primaryUrl = '';
+  let fallbackUrl = '';
 
-  // Подарок TG по умолчанию
-  return box('rgba(59,130,246,0.18)', 'rgba(96,165,250,0.38)', '<rect x="6.5" y="12" width="19" height="14.5" rx="2" fill="#3b82f6"/><rect x="5.5" y="8.5" width="21" height="4.5" rx="1.5" fill="#60a5fa"/><rect x="14.5" y="8.5" width="3" height="18" fill="#fbbf24"/>');
+  if (found?.frag) {
+    primaryUrl = `${h1}${found.frag}.medium.jpg`;
+    fallbackUrl = `${h3}${encodeURIComponent(found.slug)}/png/Original.png`;
+  } else if (found?.id) {
+    primaryUrl = `${h2}${found.id}/Original.png`;
+    fallbackUrl = `${h1}lolpop-1.medium.jpg`;
+  } else {
+    primaryUrl = `${h2}5170250947678437525/Original.png`;
+    fallbackUrl = primaryUrl;
+  }
+
+  return `<div style="width:${size}px;height:${size}px;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:rgba(255,255,255,0.03);">
+    <img src="${primaryUrl}" alt="${name}" style="width:100%;height:100%;object-fit:contain;" onerror="if(this.src!=='${fallbackUrl}'){this.src='${fallbackUrl}';}" />
+  </div>`;
 }

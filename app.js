@@ -33,11 +33,11 @@ function renderItemSvg(key, size = 26) {
 }
 
 const REAL_GIFTS = [
-  { name: 'Сердце TG (15⭐)', value: 23 }, { name: 'Мишка TG (15⭐)', value: 23 },
-  { name: 'Подарок TG (25⭐)', value: 38 }, { name: 'Роза TG (25⭐)', value: 38 },
-  { name: 'Торт TG (50⭐)', value: 75 }, { name: 'Букет TG (50⭐)', value: 75 },
-  { name: 'Ракета TG (50⭐)', value: 75 }, { name: 'Кубок TG (100⭐)', value: 150 },
-  { name: 'Кольцо TG (100⭐)', value: 150 }, { name: 'Алмаз TG (100⭐)', value: 150 }
+  { name: 'Сердце TG', value: 15 }, { name: 'Мишка TG', value: 15 },
+  { name: 'Подарок TG', value: 25 }, { name: 'Роза TG', value: 25 },
+  { name: 'Торт TG', value: 50 }, { name: 'Букет TG', value: 50 },
+  { name: 'Ракета TG', value: 50 }, { name: 'Кубок TG', value: 100 },
+  { name: 'Кольцо TG', value: 100 }, { name: 'Алмаз TG', value: 100 }
 ];
 
 const REAL_NFTS = [
@@ -75,10 +75,10 @@ const CASES_DATA = CASE_PRICES.map((price, idx) => {
   const gMid = cheapGifts[(idx + 2) % cheapGifts.length] || REAL_GIFTS[1];
   const gHigh = REAL_GIFTS.find(g => g.value > price) || REAL_GIFTS[REAL_GIFTS.length - 1];
   const drops = [
-    { name: `${Math.max(1, Math.round(s1 / 1.5))} Stars`, type: 'stars', icon: 'stars', value: s1, weight: 46 },
-    { name: `${Math.max(2, Math.round(s2 / 1.5))} Stars`, type: 'stars', icon: 'stars', value: s2, weight: 28 },
+    { name: `${s1} Stars`, type: 'stars', icon: 'stars', value: s1, weight: 46 },
+    { name: `${s2} Stars`, type: 'stars', icon: 'stars', value: s2, weight: 28 },
     { name: gLow.name, type: 'gift', icon: 'gift', value: gLow.value, weight: 12 },
-    { name: `${Math.max(3, Math.round(s3 / 1.5))} Stars`, type: 'stars', icon: 'stars', value: s3, weight: 7 }
+    { name: `${s3} Stars`, type: 'stars', icon: 'stars', value: s3, weight: 7 }
   ];
   if (!hasNft) {
     drops.push({ name: gMid.name, type: 'gift', icon: 'gift', value: gMid.value, weight: 4.5 });
@@ -145,7 +145,7 @@ function buildMultiRoulettes(drops, wonList) {
     let itemsHtml = '';
     for (let i = 0; i < 36; i++) {
       const it = (i === 28 && winItem) ? winItem : drops[Math.floor(Math.random() * drops.length)];
-      itemsHtml += `<div class="r-item ${it.type === 'nft' ? 'nft' : ''}">${getItemArt(it.name, it.type, 30)}<small>${it.name}</small></div>`;
+      itemsHtml += `<div class="r-item ${it.type === 'nft' ? 'nft' : ''}">${getItemArt(it.name, it.type, 38)}<small>${it.name}</small></div>`;
     }
     html += `<div class="roulette-box"><div class="roulette-pointer"></div><div class="roulette-track" id="rTrack_${r}">${itemsHtml}</div></div>`;
   }
@@ -163,7 +163,7 @@ function openCaseModal(id) {
   document.getElementById('spinCaseBtn').disabled = false;
   buildMultiRoulettes(activeCase.drops, []);
   document.getElementById('modalDropsList').innerHTML = activeCase.drops.map(d =>
-    `<div class="drop-chip ${d.type === 'nft' ? 'nft' : ''}">${getItemArt(d.name, d.type, 32)}<span class="d-name">${d.name}</span><span class="d-val">${d.value} ${starImg(11)}</span></div>`
+    `<div class="drop-chip ${d.type === 'nft' ? 'nft' : ''}">${getItemArt(d.name, d.type, 44)}<span class="d-name">${d.name}</span><span class="d-val">${d.value} ${starImg(11)}</span></div>`
   ).join('');
   document.getElementById('caseModal').classList.remove('hidden');
 }
@@ -224,7 +224,7 @@ function renderInventory() {
   const list = inventoryItems.filter(i => i.item_type === currentInvCategory);
   document.getElementById('inventoryGrid').innerHTML = list.length ? list.map(it => `
     <div class="inv-card ${it.item_type === 'nft' ? 'nft-card' : ''}">
-      ${getItemArt(it.item_name, it.item_type, 46)}<div class="inv-name">${it.item_name}</div>
+      ${getItemArt(it.item_name, it.item_type, 58)}<div class="inv-name">${it.item_name}</div>
       <button type="button" class="sell-one-btn" onclick="sellSingleItem(${it.id})">Продать за ${Number(it.sell_price).toFixed(0)} ${starImg(12)}</button>
     </div>`).join('') : `<div class="inv-empty">${currentInvCategory === 'nft' ? 'NFT пока нет' : 'Обычных подарков пока нет'}</div>`;
 }
