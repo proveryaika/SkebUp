@@ -36,7 +36,7 @@ function setCrashVisual(state) {
     crashShockwaves.push({ x: rocketX, y: rocketY, r: 6, alpha: 1 });
     crashShockwaves.push({ x: rocketX, y: rocketY, r: 2, alpha: 0.75 });
     const colors = ['#fef08a', '#f97316', '#ef4444', '#dc2626', '#94a3b8'];
-    for (let i = 0; i < 46; i++) {
+    window._boomFlash = 1; for (let i = 0; i < 65; i++) {
       const ang = Math.random() * Math.PI * 2;
       const spd = Math.random() * 4.5 + 1.2;
       crashParticles.push({
@@ -181,6 +181,11 @@ function renderCrashLoop() {
       }
       drawDetailedRocket(ctx, rocketX, rocketY, rocketAngle, 1.35);
     } else if (crashVisualState === 'boom') {
+      if (window._boomFlash > 0) {
+        ctx.fillStyle = `rgba(251, 146, 60, ${window._boomFlash * 0.35})`;
+        ctx.fillRect(0, 0, 340, 185);
+        window._boomFlash = Math.max(0, window._boomFlash - 0.08);
+      }
       // Ударные волны взрыва
       for (let i = crashShockwaves.length - 1; i >= 0; i--) {
         const sw = crashShockwaves[i];

@@ -63,50 +63,46 @@ function getItemArt(name, type = 'gift', size = 42) {
   </div>`;
 }
 
-// Объемный 3D открытый кейс со звездой и главным призом изнутри
+// Объемный 3D бронированный кейс с откидной крышкой и призом внутри
 function renderOpen3DCase(c) {
-  const palettes = [
-    ['#3b82f6', '#1d4ed8', '#172554', 'rgba(59,130,246,0.35)'],
-    ['#10b981', '#047857', '#064e3b', 'rgba(16,185,129,0.35)'],
-    ['#8b5cf6', '#6d28d9', '#2e1065', 'rgba(139,92,246,0.38)'],
-    ['#f59e0b', '#b45309', '#451a03', 'rgba(245,158,11,0.38)'],
-    ['#ec4899', '#be185d', '#500724', 'rgba(236,72,153,0.35)'],
-    ['#06b6d4', '#0e7490', '#083344', 'rgba(6,182,212,0.35)']
+  const themes = [
+    { body:'#1e293b', side:'#0f172a', rim:'#3b82f6', glow:'rgba(59,130,246,0.5)' },
+    { body:'#064e3b', side:'#022c22', rim:'#10b981', glow:'rgba(16,185,129,0.5)' },
+    { body:'#3b0764', side:'#1e0536', rim:'#a855f7', glow:'rgba(168,85,247,0.55)' },
+    { body:'#451a03', side:'#270e02', rim:'#f59e0b', glow:'rgba(245,158,11,0.55)' },
+    { body:'#500724', side:'#2a0412', rim:'#f43f5e', glow:'rgba(244,63,94,0.5)' },
+    { body:'#164e63', side:'#082f49', rim:'#06b6d4', glow:'rgba(6,182,212,0.5)' }
   ];
-  const [cLight, cMid, cDark, glow] = palettes[c.idx % palettes.length];
-  // Берем самый ценный/характерный подарок или NFT из этого кейса для превью внутри крышки
+  const t = themes[c.idx % themes.length];
   const featured = [...c.drops].reverse().find(d => d.type === 'nft' || d.type === 'gift') || c.drops[0];
-  const prizeHtml = getItemArt(featured.name, featured.type, 34);
+  const prizeHtml = getItemArt(featured.name, featured.type, 36);
 
   return `
-    <div style="position:relative;width:96px;height:78px;display:flex;align-items:center;justify-content:center;">
-      <!-- Внутреннее свечение открытого кейса -->
-      <div style="position:absolute;top:14px;width:62px;height:36px;border-radius:50%;background:${glow};filter:blur(8px);"></div>
-      
-      <!-- 3D открытая крышка и основание сейфа -->
-      <svg width="92" height="74" viewBox="0 0 92 74" fill="none" style="position:relative;z-index:1;">
-        <!-- Задняя стенка (внутренность бокса) -->
-        <path d="M20 26L46 18L72 26V44L46 52L20 44V26Z" fill="#090d16"/>
-        <!-- Откинутая 3D крышка назад-вверх -->
-        <path d="M20 26L14 11L40 4L72 12L72 26L46 18L20 26Z" fill="${cMid}" stroke="${cLight}" stroke-width="1.5" stroke-linejoin="round"/>
-        <path d="M14 11L40 4L46 18L20 26L14 11Z" fill="${cLight}" opacity="0.55"/>
-        <!-- Левая 3D грань основания -->
-        <path d="M20 26L46 35V66L20 56V26Z" fill="${cDark}" stroke="${cLight}" stroke-width="1.5" stroke-linejoin="round"/>
-        <!-- Правая 3D грань основания -->
-        <path d="M72 26L46 35V66L72 56V26Z" fill="${cMid}" stroke="${cLight}" stroke-width="1.5" stroke-linejoin="round"/>
-        <!-- Замок по центру ребра -->
-        <polygon points="46,31 51,33.5 51,41 46,43.5 41,41 41,33.5" fill="#0f172a" stroke="#fbbf24" stroke-width="1.5"/>
+    <div style="position:relative;width:104px;height:84px;display:flex;align-items:center;justify-content:center;">
+      <div style="position:absolute;top:14px;width:72px;height:38px;border-radius:50%;background:${t.glow};filter:blur(10px);"></div>
+      <svg width="102" height="82" viewBox="0 0 102 82" fill="none" style="position:relative;z-index:1;">
+        <!-- Внутренний отсек открытого кейса -->
+        <polygon points="18,34 51,23 84,34 84,52 51,63 18,52" fill="#050811"/>
+        <!-- Откинутая верхняя крышка кейса с ребрами жесткости -->
+        <polygon points="18,34 11,14 44,4 84,15 84,34 51,23" fill="${t.body}" stroke="${t.rim}" stroke-width="1.8" stroke-linejoin="round"/>
+        <polygon points="11,14 44,4 51,23 18,34" fill="${t.rim}" opacity="0.32"/>
+        <line x1="28" y1="9" x2="34" y2="28" stroke="${t.rim}" stroke-width="1.4" opacity="0.7"/>
+        <line x1="62" y1="9" x2="67" y2="28" stroke="${t.rim}" stroke-width="1.4" opacity="0.7"/>
+        <!-- Левая 3D стенка корпуса -->
+        <polygon points="18,34 51,46 51,76 18,63" fill="${t.side}" stroke="${t.rim}" stroke-width="1.8" stroke-linejoin="round"/>
+        <!-- Правая 3D стенка корпуса -->
+        <polygon points="84,34 51,46 51,76 84,63" fill="${t.body}" stroke="${t.rim}" stroke-width="1.8" stroke-linejoin="round"/>
+        <!-- Металлические угловые накладки и ребра -->
+        <polyline points="18,41 25,43.5 25,36.5" stroke="#cbd5e1" stroke-width="1.6" fill="none"/>
+        <polyline points="84,41 77,43.5 77,36.5" stroke="#cbd5e1" stroke-width="1.6" fill="none"/>
+        <polyline points="18,56 25,58.5 25,65.5" stroke="#cbd5e1" stroke-width="1.6" fill="none"/>
+        <polyline points="84,56 77,58.5 77,65.5" stroke="#cbd5e1" stroke-width="1.6" fill="none"/>
+        <!-- Центральный кодовый замок кейса -->
+        <rect x="45" y="41" width="12" height="12" rx="3" fill="#0f172a" stroke="#fbbf24" stroke-width="1.8"/>
+        <circle cx="51" cy="47" r="2.2" fill="#fbbf24"/>
       </svg>
-
-      <!-- Парящий 3D подарок / NFT изнутри кейса -->
-      <div style="position:absolute;top:4px;left:22px;z-index:2;transform:rotate(-8deg);filter:drop-shadow(0 4px 6px rgba(0,0,0,0.65));">
-        ${prizeHtml}
-      </div>
-
-      <!-- Парящая звезда Telegram справа -->
-      <div style="position:absolute;top:12px;right:15px;z-index:3;transform:rotate(14deg);filter:drop-shadow(0 3px 5px rgba(0,0,0,0.7));">
-        ${starImg(22)}
-      </div>
+      <div style="position:absolute;top:2px;left:24px;z-index:2;transform:rotate(-7deg);filter:drop-shadow(0 5px 7px rgba(0,0,0,0.75));">${prizeHtml}</div>
+      <div style="position:absolute;top:11px;right:15px;z-index:3;transform:rotate(14deg);filter:drop-shadow(0 3px 6px rgba(0,0,0,0.8));">${starImg(23)}</div>
     </div>
   `;
 }

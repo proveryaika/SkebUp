@@ -38,7 +38,7 @@ let crashRunning = false, crashTimer = null, crashCurMult = 1.0, crashTarget = 1
 function setCrashBet(v) { if (!crashRunning) document.getElementById('crashBetInput').value = v; }
 
 function calcCrashPoint(betRub) {
-  if (Math.random() < 0.80) return +(1.00 + Math.random() * 0.80).toFixed(2);
+  if (Math.random() < 0.80) return +(1.00 + Math.random() * 0.90).toFixed(2);
   if (betRub > 75) return +(1.30 + Math.random() * 0.50).toFixed(2);
   if (betRub > 15) return +(2.00 + Math.random() * 0.10).toFixed(2);
   return +(3.50 + Math.random() * 1.80).toFixed(2);
@@ -291,65 +291,3 @@ async function clickMineCell(idx) {
 
 
 // === CRASH REAL ROCKET ANIMATION ===
-(function initCrashRocket() {
-  let lastMult = 1.0;
-  let crashed = false;
-
-  setInterval(() => {
-    const screen = document.querySelector("#crashScreen, [data-game='crash'], .crash-box, .crash-arena") || document.body;
-    const multEl = document.querySelector("#crashMultiplier, #crashMult, .crash-mult, .crash-multiplier");
-    const rocketEl = document.querySelector("#crashRocket, .crash-rocket, .rocket-icon");
-    if (!multEl) return;
-
-    const raw = multEl.textContent.trim();
-    const num = parseFloat(raw.replace(/[^0-9.]/g, "")) || 1.0;
-    const isCrashState = /crash|краш|улетел|boom|💥/i.test(raw) || multEl.classList.contains("crashed");
-
-    // Автосоздаём ракету, если в разметке её не было
-    let r = rocketEl;
-    if (!r && multEl.parentElement) {
-      multEl.parentElement.style.position = "relative";
-      multEl.parentElement.style.overflow = "hidden";
-      r = document.createElement("div");
-      r.id = "crashRocket";
-      r.textContent = "🚀";
-      r.style.cssText = "position:absolute;left:14px;bottom:14px;font-size:32px;transition:transform 0.12s linear;pointer-events:none;filter:drop-shadow(0 0 12px rgba(251,146,60,0.85));z-index:5;";
-      multEl.parentElement.appendChild(r);
-    }
-    if (!r) return;
-
-    // Сброс на старт нового раунда
-    if (num <= 1.02 && !isCrashState) {
-      crashed = false;
-      r.textContent = "🚀";
-      r.style.transform = "translate(0px, 0px) rotate(0deg) scale(1)";
-      r.style.filter = "drop-shadow(0 0 12px rgba(251,146,60,0.85))";
-      lastMult = num;
-      return;
-    }
-
-    // Взрыв при краше
-    if (isCrashState && !crashed) {
-      crashed = true;
-      r.textContent = "💥";
-      r.style.filter = "drop-shadow(0 0 18px rgba(239,68,68,0.95))";
-      return;
-    }
-
-    // Плавный полёт ракеты по дуге вверх-вправо во время роста икса
-    if (!isCrashState && num > 1.0) {
-      const box = r.parentElement.getBoundingClientRect();
-      const maxW = Math.max(120, box.width - 65);
-      const maxH = Math.max(90, box.height - 65);
-      const progress = Math.min(1, Math.log10(num) / 1.15); // плавная кривая разгона
-
-      const x = progress * maxW;
-      const y = -Math.pow(progress, 1.25) * maxH;
-      const tilt = -15 - progress * 25;
-
-      r.textContent = "🚀";
-      r.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${tilt.toFixed(1)}deg)`;
-      lastMult = num;
-    }
-  }, 60);
-})();
