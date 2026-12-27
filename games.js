@@ -19,6 +19,7 @@ function openGameView(name) {
   document.getElementById('gameMinesBox').classList.toggle('hidden', name !== 'mines');
   document.getElementById('gamePlinkoBox').classList.toggle('hidden', name !== 'plinko');
   if (name === 'plinko') initPlinkoScene();
+  if (name === 'crash') initCrashSpace();
   if (name === 'upgrade') loadInventory();
   if (name === 'mines') renderMinesBoard();
 }
@@ -57,12 +58,14 @@ async function handleCrashAction() {
     updateBalanceDisplay(data.balance);
     crashBetVal = bet; crashTarget = calcCrashPoint(bet); crashCurMult = 1.00; crashRunning = true;
     multEl.className = 'crash-mult'; subEl.textContent = 'Ракета летит! Успей забрать';
+    if (typeof setCrashVisual === 'function') setCrashVisual('flying');
     btn.textContent = `Забрать ${(crashBetVal * crashCurMult).toFixed(2)} ⭐`;
     crashTimer = setInterval(async () => {
       crashCurMult = +(crashCurMult + 0.02 + crashCurMult * 0.012).toFixed(2);
       if (crashCurMult >= crashTarget) {
         clearInterval(crashTimer); crashRunning = false;
         multEl.textContent = crashTarget.toFixed(2) + 'x'; multEl.className = 'crash-mult boom';
+        if (typeof setCrashVisual === 'function') setCrashVisual('boom');
         subEl.textContent = 'Взрыв! Ставка сгорела'; btn.textContent = 'Поставить';
         const res = await sb.rpc('crash_finish', { p_tg_id: tgUser.id, p_bet: crashBetVal, p_win_mult: 0 });
         if (res.data?.user) updateUserStatsUI(res.data.user);
@@ -76,6 +79,7 @@ async function handleCrashAction() {
     const res = await sb.rpc('crash_finish', { p_tg_id: tgUser.id, p_bet: crashBetVal, p_win_mult: crashCurMult });
     if (res.data?.user) updateUserStatsUI(res.data.user);
     multEl.className = 'crash-mult win';
+    if (typeof setCrashVisual === 'function') setCrashVisual('idle');
     subEl.textContent = `Забрано на ${crashCurMult.toFixed(2)}x (+${Number(res.data?.payout || 0).toFixed(2)} ⭐)`;
     btn.textContent = 'Поставить'; btn.disabled = false;
   }

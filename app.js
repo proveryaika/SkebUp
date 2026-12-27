@@ -120,7 +120,7 @@ function renderCasesGrid() {
   document.getElementById('casesGrid').innerHTML = CASES_DATA.map(c => `
     <div class="case-card" onclick="openCaseModal(${c.id})">
       <span class="case-tier-tag ${c.hasNft ? 'nft-tier' : ''}">${c.hasNft ? 'STARS + NFT' : 'STARS + ПОДАРКИ'}</span>
-      <div class="case-art">${renderCaseArt(c.idx, c.hasNft)}</div>
+      <div class="case-art" style="width:96px;height:78px;">${renderOpen3DCase(c)}</div>
       <div class="case-title">${c.title}</div>
       <div class="case-price-pill">${c.price} ${starImg(13)}</div>
     </div>`).join('');

@@ -62,3 +62,51 @@ function getItemArt(name, type = 'gift', size = 42) {
     <img src="${url}" alt="" style="width:100%;height:100%;object-fit:contain;" />
   </div>`;
 }
+
+// Объемный 3D открытый кейс со звездой и главным призом изнутри
+function renderOpen3DCase(c) {
+  const palettes = [
+    ['#3b82f6', '#1d4ed8', '#172554', 'rgba(59,130,246,0.35)'],
+    ['#10b981', '#047857', '#064e3b', 'rgba(16,185,129,0.35)'],
+    ['#8b5cf6', '#6d28d9', '#2e1065', 'rgba(139,92,246,0.38)'],
+    ['#f59e0b', '#b45309', '#451a03', 'rgba(245,158,11,0.38)'],
+    ['#ec4899', '#be185d', '#500724', 'rgba(236,72,153,0.35)'],
+    ['#06b6d4', '#0e7490', '#083344', 'rgba(6,182,212,0.35)']
+  ];
+  const [cLight, cMid, cDark, glow] = palettes[c.idx % palettes.length];
+  // Берем самый ценный/характерный подарок или NFT из этого кейса для превью внутри крышки
+  const featured = [...c.drops].reverse().find(d => d.type === 'nft' || d.type === 'gift') || c.drops[0];
+  const prizeHtml = getItemArt(featured.name, featured.type, 34);
+
+  return `
+    <div style="position:relative;width:96px;height:78px;display:flex;align-items:center;justify-content:center;">
+      <!-- Внутреннее свечение открытого кейса -->
+      <div style="position:absolute;top:14px;width:62px;height:36px;border-radius:50%;background:${glow};filter:blur(8px);"></div>
+      
+      <!-- 3D открытая крышка и основание сейфа -->
+      <svg width="92" height="74" viewBox="0 0 92 74" fill="none" style="position:relative;z-index:1;">
+        <!-- Задняя стенка (внутренность бокса) -->
+        <path d="M20 26L46 18L72 26V44L46 52L20 44V26Z" fill="#090d16"/>
+        <!-- Откинутая 3D крышка назад-вверх -->
+        <path d="M20 26L14 11L40 4L72 12L72 26L46 18L20 26Z" fill="${cMid}" stroke="${cLight}" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M14 11L40 4L46 18L20 26L14 11Z" fill="${cLight}" opacity="0.55"/>
+        <!-- Левая 3D грань основания -->
+        <path d="M20 26L46 35V66L20 56V26Z" fill="${cDark}" stroke="${cLight}" stroke-width="1.5" stroke-linejoin="round"/>
+        <!-- Правая 3D грань основания -->
+        <path d="M72 26L46 35V66L72 56V26Z" fill="${cMid}" stroke="${cLight}" stroke-width="1.5" stroke-linejoin="round"/>
+        <!-- Замок по центру ребра -->
+        <polygon points="46,31 51,33.5 51,41 46,43.5 41,41 41,33.5" fill="#0f172a" stroke="#fbbf24" stroke-width="1.5"/>
+      </svg>
+
+      <!-- Парящий 3D подарок / NFT изнутри кейса -->
+      <div style="position:absolute;top:4px;left:22px;z-index:2;transform:rotate(-8deg);filter:drop-shadow(0 4px 6px rgba(0,0,0,0.65));">
+        ${prizeHtml}
+      </div>
+
+      <!-- Парящая звезда Telegram справа -->
+      <div style="position:absolute;top:12px;right:15px;z-index:3;transform:rotate(14deg);filter:drop-shadow(0 3px 5px rgba(0,0,0,0.7));">
+        ${starImg(22)}
+      </div>
+    </div>
+  `;
+}
