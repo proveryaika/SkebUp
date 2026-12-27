@@ -192,3 +192,19 @@ html,body { width:100%; overflow-x:hidden; background:var(--bg); color:var(--tex
 .p-bucket.mid { background:rgba(37,99,235,0.16); color:#93c5fd; border-color:rgba(59,130,246,0.35); }
 .p-bucket.edge { background:rgba(217,119,6,0.18); color:#fbbf24; border-color:rgba(245,158,11,0.4); }
 .p-bucket.hit { transform:translateY(3px) scale(1.08); background:var(--primary); color:#fff; }
+
+.bottom-nav { grid-template-columns:repeat(4,1fr) !important; }
+.rating-list { display:flex; flex-direction:column; gap:8px; }
+.rate-card { display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:11px 12px; }
+.rate-card.top-1 { border-color:#f59e0b; background:linear-gradient(90deg, rgba(245,158,11,0.12) 0%, var(--surface) 60%); }
+.rate-card.top-2 { border-color:#94a3b8; }
+.rate-card.top-3 { border-color:#b45309; }
+.rate-left { display:flex; align-items:center; gap:10px; min-width:0; }
+.rate-rank { width:28px; height:28px; border-radius:8px; background:var(--surface-2); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; flex-shrink:0; }
+.top-1 .rate-rank { background:#f59e0b; color:#0f1115; border-color:#f59e0b; }
+.top-2 .rate-rank { background:#cbd5e1; color:#0f1115; border-color:#cbd5e1; }
+.top-3 .rate-rank { background:#d97706; color:#fff; border-color:#d97706; }
+.rate-user-info { display:flex; flex-direction:column; gap:3px; min-width:0; }
+.rate-nick { font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rate-dep { font-size:11px; color:var(--muted); display:flex; align-items:center; gap:4px; }
+.rate-bal { font-size:13px; font-weight:800; display:flex; align-items:center; gap:4px; flex-shrink:0; }

@@ -112,6 +112,7 @@ function switchTab(tab) {
   document.querySelectorAll('.tab-content').forEach(e => e.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(e => e.classList.remove('active'));
   document.getElementById('tab-' + tab)?.classList.add('active');
+  if (tab === 'rating' && typeof loadRating === 'function') loadRating();
   const nt = tab === 'inventory' ? 'profile' : tab;
   document.querySelector(`.nav-item[data-tab="${nt}"]`)?.classList.add('active');
   document.getElementById('mainTopbar').classList.toggle('hidden', !(tab === 'home' || tab === 'games'));

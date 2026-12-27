@@ -6,7 +6,7 @@
   <title>SkebUp</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="style.css?v=42" />
+  <link rel="stylesheet" href="style.css?v=43" />
 </head>
 <body>
   <div id="splashScreen" class="splash-screen">
@@ -118,6 +118,15 @@
         <button type="button" id="plinkoDropBtn" class="primary-action-btn" onclick="dropPlinkoBall()">Бросить 3D-шар</button>
       </div>
     </section>
+        <!-- РЕЙТИНГ: ТОП-10 САМЫХ БОГАТЫХ -->
+    <section id="tab-rating" class="tab-content">
+      <div class="section-bar">
+        <h2>Топ-10 богатых</h2>
+        <button type="button" class="back-btn" onclick="loadRating()">Обновить</button>
+      </div>
+      <div id="ratingList" class="rating-list"></div>
+    </section>
+
     <section id="tab-profile" class="tab-content">
       <div class="profile-header-card">
         <div class="avatar-wrap profile-avatar"><img id="profileAvatar" src="" class="hidden" /><span id="profileInitial">U</span></div>
@@ -221,10 +230,11 @@
     <nav class="bottom-nav">
       <button class="nav-item active" data-tab="home" onclick="switchTab('home')"><span>Главная</span></button>
       <button class="nav-item" data-tab="games" onclick="switchTab('games')"><span>Игры</span></button>
+      <button class="nav-item" data-tab="rating" onclick="switchTab('rating')"><span>Рейтинг</span></button>
       <button class="nav-item" data-tab="profile" onclick="switchTab('profile')"><span>Профиль</span></button>
     </nav>
   </div>
   <div id="toast" class="toast hidden"></div>
-  <script src="art.js?v=42"></script><script src="plinko.js?v=42"></script><script src="crash.js?v=42"></script><script src="games.js?v=42"></script><script src="app.js?v=42"></script>
+  <script src="art.js?v=43"></script><script src="plinko.js?v=43"></script><script src="crash.js?v=43"></script><script src="games.js?v=43"></script><script src="rating.js?v=43"></script><script src="app.js?v=43"></script>
 </body>
 </html>
