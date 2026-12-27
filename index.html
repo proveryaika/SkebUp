@@ -6,7 +6,7 @@
   <title>SkebUp</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="style.css?v=46" />
+  <link rel="stylesheet" href="style.css?v=47" />
 </head>
 <body>
   <div id="splashScreen" class="splash-screen">
@@ -120,6 +120,26 @@
           <button type="button" onclick="setPlinkoBet(100)">100</button>
         </div>
         <button type="button" id="plinkoDropBtn" class="primary-action-btn" onclick="dropPlinkoBall()">Бросить 3D-шар</button>
+      </div>
+    
+      <div id="gameWheelBox" class="game-box hidden">
+        <div class="game-top-bar">
+          <button type="button" class="back-btn" onclick="backToGamesLobby()">← Все игры</button>
+          <strong>Колесо Фортуны</strong>
+          <span class="section-badge">Раз в 24ч</span>
+        </div>
+        <div style="display:flex;justify-content:center;align-items:center;padding:4px 0;">
+          <canvas id="fortuneCanvas" width="310" height="320" style="width:295px;height:305px;display:block;"></canvas>
+        </div>
+        <div id="wheelSubGate" class="crypto-calc-box hidden" style="flex-direction:column;gap:8px;text-align:center;">
+          <span style="color:#f3f4f6;font-weight:700;">Для прокрутки подпишись на канал @skebup_off</span>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;">
+            <button type="button" class="primary-action-btn" style="padding:9px;font-size:12px;" onclick="openChannelLink()">Подписаться</button>
+            <button type="button" class="back-btn" style="padding:9px;font-size:12px;" onclick="checkWheelStatus()">Проверить</button>
+          </div>
+        </div>
+        <div id="wheelResultBanner" class="drop-result hidden"></div>
+        <button type="button" id="wheelSpinBtn" class="primary-action-btn" onclick="handleWheelSpin()">Крутить бесплатно</button>
       </div>
     </section>
         <!-- РЕЙТИНГ: ТОП-10 САМЫХ БОГАТЫХ -->
@@ -334,6 +354,6 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
-  <script src="art.js?v=46"></script><script src="plinko.js?v=46"></script><script src="crash.js?v=46"></script><script src="wheel.js?v=46"></script><script src="games.js?v=46"></script><script src="rating.js?v=46"></script><script src="support.js?v=46"></script><script src="app.js?v=46"></script>
+  <script src="art.js?v=47"></script><script src="plinko.js?v=47"></script><script src="crash.js?v=47"></script><script src="wheel.js?v=47"></script><script src="games.js?v=47"></script><script src="rating.js?v=47"></script><script src="support.js?v=47"></script><script src="app.js?v=47"></script>
 </body>
 </html>
