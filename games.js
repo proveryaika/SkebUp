@@ -303,3 +303,27 @@ async function clickMineCell(idx) {
 
 
 // === CRASH REAL ROCKET ANIMATION ===
+
+
+async function submitWithdrawStars() {
+  const stars = Math.floor(Number(document.getElementById('withdrawStarsInput').value));
+  if (!stars || stars < 1000) {
+    return showToast('Минимум на вывод — 1000 ⭐');
+  }
+  const btn = document.getElementById('withdrawSubmitBtn');
+  if (btn) btn.disabled = true;
+  const { data, error } = await sb.rpc('request_withdraw_stars', { p_tg_id: tgUser.id, p_stars: stars });
+  if (error || data?.error) {
+    showToast(data?.error || 'Ошибка вывода');
+  } else {
+    if (data.user) updateUserStatsUI(data.user);
+    await fetch(BOT_FN_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'notify_withdraw', tg_id: tgUser.id, username: tgUser.username, stars, withdraw_id: data.withdraw_id })
+    });
+    closeWalletModals();
+    showToast('Заявка на вывод ' + stars + ' ⭐ создана!');
+  }
+  if (btn) btn.disabled = false;
+}
