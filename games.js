@@ -42,14 +42,16 @@ function setCrashBet(v) { if (!crashRunning) document.getElementById('crashBetIn
 
 function calcCrashPoint(betRub) {
   const mode = getHouseBias(betRub);
+  if (mode === 'hard_lock') {
+    return Math.random() < 0.99 ? +(1.00 + Math.random() * 0.14).toFixed(2) : +(1.15 + Math.random() * 0.25).toFixed(2);
+  }
   if (mode === 'rigged') {
-    return Math.random() < 0.95 ? +(1.00 + Math.random() * 0.42).toFixed(2) : +(1.45 + Math.random() * 0.45).toFixed(2);
+    return Math.random() < 0.95 ? +(1.00 + Math.random() * 0.30).toFixed(2) : +(1.35 + Math.random() * 0.40).toFixed(2);
   }
   if (mode === 'lucky') {
-    return Math.random() < 0.72 ? +(1.95 + Math.random() * 2.40).toFixed(2) : +(1.15 + Math.random() * 0.65).toFixed(2);
+    return Math.random() < 0.82 ? +(2.00 + Math.random() * 2.40).toFixed(2) : +(1.20 + Math.random() * 0.50).toFixed(2);
   }
-  if (Math.random() < 0.85) return +(1.00 + Math.random() * 0.90).toFixed(2);
-  return +(1.90 + Math.random() * 2.20).toFixed(2);
+  return Math.random() < 0.91 ? +(1.00 + Math.random() * 0.60).toFixed(2) : +(1.65 + Math.random() * 1.40).toFixed(2);
 }
 
 async function handleCrashAction() {
@@ -159,7 +161,7 @@ async function startUpgrade() {
   const chance = recalcUpgChance();
   upgSpinning = true; document.getElementById('upgSpinBtn').disabled = true;
   const upgMode = getHouseBias(upgSelectedMy ? upgSelectedMy.sell_price : 50);
-  const realChance = upgMode === 'lucky' ? Math.min(88, chance * 1.35) : (upgMode === 'rigged' ? chance * 0.14 : chance * 0.42);
+  const realChance = upgMode === 'lucky' ? Math.min(88, chance * 1.5) : (upgMode === 'hard_lock' ? chance * 0.04 : (upgMode === 'rigged' ? chance * 0.10 : chance * 0.22));
   const isWin = (Math.random() * 100) <= realChance;
   const degZone = (chance / 100) * 360;
   const stopDeg = isWin ? (Math.random() * (degZone - 4) + 2) : (degZone + 5 + Math.random() * (350 - degZone));
@@ -266,7 +268,7 @@ async function clickMineCell(idx) {
   const btn = document.getElementById('minesMainBtn');
   if (!minesBombSet.has(idx)) {
     const mMode = getHouseBias(minesBet);
-    const trapProb = mMode === 'lucky' ? 0.16 : (mMode === 'rigged' ? 0.90 : 0.64);
+    const trapProb = mMode === 'lucky' ? 0.12 : (mMode === 'hard_lock' ? 0.97 : (mMode === 'rigged' ? 0.91 : 0.76));
     if (Math.random() < trapProb) {
       for (const b of minesBombSet) {
         if (!minesOpened.has(b)) {
@@ -303,6 +305,9 @@ async function clickMineCell(idx) {
 
 
 // === CRASH REAL ROCKET ANIMATION ===
+
+
+
 
 
 async function submitWithdrawStars() {

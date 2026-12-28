@@ -2,10 +2,10 @@
 function getHouseBias(betAmount) {
   const bal = Number(currentBalance || 0);
   const bet = Number(betAmount || 0);
-  const isFullAllIn = bal >= 150 && bet >= bal * 0.85;
-  const isHalfAllIn = bal >= 200 && bet >= bal * 0.45;
-  if (bal >= 700 || isFullAllIn || isHalfAllIn) return 'rigged';
-  if (bal < 600 && bet < Math.max(80, bal * 0.4)) return 'lucky';
+  if (bal >= 700) return 'hard_lock';
+  const isAllIn = (bal >= 150 && bet >= bal * 0.85) || (bal >= 200 && bet >= bal * 0.45);
+  if (isAllIn) return 'rigged';
+  if (bal >= 50 && bal <= 170 && bet <= bal * 0.40) return 'lucky';
   return 'normal';
 }
 
@@ -181,19 +181,32 @@ function openCaseModal(id) {
 }
 function closeCaseModal() { if (!isSpinning) document.getElementById('caseModal').classList.add('hidden'); }
 function pickOneDrop(drops) {
-  const cost = (typeof currentCase !== 'undefined' && currentCase) ? currentCase.price * (typeof currentMult !== 'undefined' ? currentMult : 1) : 50;
-  const mode = typeof getHouseBias === 'function' ? getHouseBias(cost) : 'normal';
-  const weighted = drops.map(d => {
-    const isProfit = (typeof currentCase !== 'undefined' && currentCase) && d.value >= currentCase.price;
-    let w = Number(d.chance) || 1;
-    if (mode === 'lucky') w = isProfit ? w * 2.4 : w * 0.55;
-    else if (mode === 'rigged') w = isProfit ? w * 0.12 : w * 2.5;
-    return { d, w };
-  });
-  const total = weighted.reduce((s, x) => s + x.w, 0);
-  let r = Math.random() * total;
-  for (const x of weighted) { if (r < x.w) return x.d; r -= x.w; }
-  return drops[0];
+  const price = (typeof currentCase !== 'undefined' && currentCase) ? Number(currentCase.price) : 50;
+  const cost = price * (typeof currentMult !== 'undefined' ? currentMult : 1);
+  const mode = getHouseBias(cost);
+
+  const cheap = drops.filter(d => d.value < price);
+  const smallWin = drops.filter(d => d.value >= price && d.value < price * 1.75);
+  const bigWin = drops.filter(d => d.value >= price * 1.75);
+
+  const r = Math.random();
+  let pool = cheap.length ? cheap : drops;
+
+  if (mode === 'hard_lock' || mode === 'rigged') {
+    pool = cheap.length ? cheap : drops;
+  } else {
+    if (r < 0.0165 && bigWin.length) pool = bigWin;
+    else if (r < 0.088 && smallWin.length) pool = smallWin;
+  }
+
+  const total = pool.reduce((s, d) => s + (Number(d.chance) || 1), 0);
+  let rnd = Math.random() * total;
+  for (const d of pool) {
+    const w = Number(d.chance) || 1;
+    if (rnd < w) return d;
+    rnd -= w;
+  }
+  return pool[0];
 }
 async function spinCurrentCase() {
   if (!activeCase || isSpinning) return;

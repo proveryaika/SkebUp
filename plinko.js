@@ -60,11 +60,13 @@ function generateBiasedPlinkoPath(betAmt = 20) {
   const r = Math.random();
   let targetBucket = 5;
   if (mode === 'lucky') {
-    targetBucket = r < 0.68 ? (Math.random() < 0.65 ? (Math.random() < 0.5 ? 3 : 7) : (Math.random() < 0.5 ? 2 : 8)) : [4, 5, 6][Math.floor(Math.random() * 3)];
+    targetBucket = r < 0.78 ? (Math.random() < 0.65 ? (Math.random() < 0.5 ? 3 : 7) : (Math.random() < 0.5 ? 2 : 8)) : [4, 5, 6][Math.floor(Math.random() * 3)];
+  } else if (mode === 'hard_lock') {
+    targetBucket = r < 0.99 ? [4, 5, 6][Math.floor(Math.random() * 3)] : (Math.random() < 0.5 ? 3 : 7);
   } else if (mode === 'rigged') {
-    targetBucket = r < 0.94 ? [4, 5, 6][Math.floor(Math.random() * 3)] : (Math.random() < 0.5 ? 3 : 7);
+    targetBucket = r < 0.95 ? [4, 5, 6][Math.floor(Math.random() * 3)] : (Math.random() < 0.5 ? 3 : 7);
   } else {
-    targetBucket = r < 0.80 ? [4, 5, 6][Math.floor(Math.random() * 3)] : (r < 0.94 ? (Math.random() < 0.5 ? 3 : 7) : (Math.random() < 0.5 ? 2 : 8));
+    targetBucket = r < 0.89 ? [4, 5, 6][Math.floor(Math.random() * 3)] : (Math.random() < 0.5 ? 3 : 7);
   }
   const dirs = Array(PLINKO_ROWS).fill(0);
   for (let i = 0; i < targetBucket; i++) dirs[i] = 1;
