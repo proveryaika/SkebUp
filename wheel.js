@@ -3,7 +3,7 @@ const WHEEL_SECTORS = [
   { label: '1', type: 'stars', val: 1, weight: 70, color: '#38bdf8' },
   { label: 'Мишка', type: 'gift', val: 15, weight: 0.9, color: '#4ade80', img: CDN_BASE + 'originals/5170233102089322756/Original.png' },
   { label: '2', type: 'stars', val: 2, weight: 20, color: '#a3e635' },
-  { label: 'Plush Pepe', type: 'nft', val: 48000, weight: 0.001, color: '#facc15', img: CDN_BASE + 'models/Plush%20Pepe/png/Original.png' },
+  { label: 'Plush Pepe', type: 'nft', val: 48000, weight: 0.00000001, color: '#facc15', img: CDN_BASE + 'models/Plush%20Pepe/png/Original.png' },
   { label: 'Magic Potion', type: 'nft', val: 3100, weight: 0.05, color: '#fb923c', img: CDN_BASE + 'models/Magic%20Potion/png/Original.png' },
   { label: 'Сердце', type: 'gift', val: 15, weight: 0.9, color: '#f87171', img: CDN_BASE + 'originals/5170145012310081615/Original.png' },
   { label: '3', type: 'stars', val: 3, weight: 7, color: '#ef4444' },
