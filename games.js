@@ -143,6 +143,8 @@ function selectUpgTarget(t) {
   recalcUpgChance();
 }
 function recalcUpgChance() {
+  const spinBtn = document.getElementById('upgSpinBtn');
+  if (spinBtn) spinBtn.disabled = !(upgSelectedMy && upgSelectedTarget);
   const wheel = document.getElementById('upgWheel'), txt = document.getElementById('upgChanceText');
   if (!upgSelectedMy || !upgSelectedTarget) { txt.textContent = '0%'; return 0; }
   const raw = (Number(upgSelectedMy.sell_price) / Number(upgSelectedTarget.value)) * 88;
