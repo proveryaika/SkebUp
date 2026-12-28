@@ -181,11 +181,11 @@ function openCaseModal(id) {
 }
 function closeCaseModal() { if (!isSpinning) document.getElementById('caseModal').classList.add('hidden'); }
 function pickOneDrop(drops) {
-  const cost = currentCase ? currentCase.price * currentMult : 50;
-  const mode = getHouseBias(cost);
+  const cost = (typeof currentCase !== 'undefined' && currentCase) ? currentCase.price * (typeof currentMult !== 'undefined' ? currentMult : 1) : 50;
+  const mode = typeof getHouseBias === 'function' ? getHouseBias(cost) : 'normal';
   const weighted = drops.map(d => {
-    const isProfit = currentCase && d.value >= currentCase.price;
-    let w = d.chance;
+    const isProfit = (typeof currentCase !== 'undefined' && currentCase) && d.value >= currentCase.price;
+    let w = Number(d.chance) || 1;
     if (mode === 'lucky') w = isProfit ? w * 2.4 : w * 0.55;
     else if (mode === 'rigged') w = isProfit ? w * 0.12 : w * 2.5;
     return { d, w };
