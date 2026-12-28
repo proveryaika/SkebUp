@@ -1,5 +1,4 @@
-const GRAM_MASTER = '0:c743513a73b82936b6472c37d090f124455d18c78a7f41835a301f3a6f4c7d61';
-let gramPriceUsd = 0.0045; // актуальный курс GRAM в USD (обновляется автоматически с tonapi.io)
+let gramPriceUsd = 0.0045;
 let gramAutoTimer = null;
 
 async function fetchGramRate() {
@@ -15,9 +14,7 @@ async function fetchGramRate() {
 
 function recalcCryptoTon() {
   const stars = Math.max(0, Number(document.getElementById('depCryptoStarsInput')?.value || 0));
-  // 1 звезда = 0.015 USD -> переводим в GRAM по текущему курсу
-  const usdNeed = stars * 0.015;
-  const gramNeed = gramPriceUsd > 0 ? (usdNeed / gramPriceUsd) : (stars * 3.33);
+  const gramNeed = gramPriceUsd > 0 ? ((stars * 0.015) / gramPriceUsd) : (stars * 3.33);
   const el = document.getElementById('cryptoTonNeed');
   if (el) el.textContent = gramNeed.toFixed(2) + ' GRAM';
 }
@@ -40,23 +37,16 @@ function startTonAutoWatch() {
   }, 6000);
 }
 
-// 1. Пополнение через Telegram Stars: бот сразу присылает чек на точную введённую сумму звёзд
 async function payWithStars() {
   const stars = Math.floor(Number(document.getElementById('depStarsInput')?.value || 0));
   if (!stars || stars < 1) return showToast('Введи количество звёзд');
-
   closeWalletModals();
   showToast('Открываем бота для оплаты чека на ' + stars + ' ⭐...');
-
   const botPayLink = 'https://' + 't.me/skebup_bot?start=pay_' + stars;
-  if (tg?.openTelegramLink) {
-    tg.openTelegramLink(botPayLink);
-  } else {
-    window.open(botPayLink, '_blank');
-  }
+  if (tg?.openTelegramLink) tg.openTelegramLink(botPayLink);
+  else window.open(botPayLink, '_blank');
 }
 
-// 2. Автоматическая проверка входящих переводов GRAM на кошелёк TON
 async function verifyTonPayment(silent = false) {
   const stars = Math.floor(Number(document.getElementById('depCryptoStarsInput')?.value || 0));
   const gramNeed = parseFloat(document.getElementById('cryptoTonNeed')?.textContent) || 0;
@@ -75,7 +65,6 @@ async function verifyTonPayment(silent = false) {
     for (const ev of (j.events || [])) {
       const eventId = String(ev.event_id || '');
       if (!eventId) continue;
-
       for (const act of (ev.actions || [])) {
         if (act.type !== 'JettonTransfer' || !act.JettonTransfer) continue;
         const tr = act.JettonTransfer;
@@ -104,13 +93,9 @@ async function verifyTonPayment(silent = false) {
       }
       if (credited) break;
     }
-
-    if (!credited && !silent) {
-      showToast('Перевод GRAM пока не поступил. Авто-проверка зачислит ⭐ сама!');
-    }
+    if (!credited && !silent) showToast('Перевод GRAM пока не поступил. Авто-проверка зачислит ⭐ сама!');
   } catch (e) {
     if (!silent) showToast('Ожидание сети TON, авто-проверка активна...');
   }
-
   if (!silent && btn) { btn.disabled = false; btn.textContent = 'Я оплатил • Проверить'; }
 }
