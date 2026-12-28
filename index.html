@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>SkebUp</title>
   <script src="https://telegram.org"></script>
-  <script src="sb-lite.js?v=61"></script>
-  <link rel="stylesheet" href="style.css?v=61" />
+  <script src="sb-lite.js?v=63"></script>
+  <link rel="stylesheet" href="style.css?v=63" />
 </head>
 <body>
   <div id="splashScreen" class="splash-screen"><div class="splash-content"><div class="splash-title">SkebUp</div><div class="loader-track"><div id="loaderBar" class="loader-bar"></div></div><p id="splashStatus" class="splash-status">Загрузка...</p></div></div>
@@ -107,7 +107,7 @@
   <button type="button" id="supMinPill" class="sup-min-pill hidden" onclick="restoreSupportWidget()"><span class="online-dot"></span><span>Поддержка</span></button>
   <div id="supWidget" class="sup-widget hidden"><div class="sup-header"><div class="sup-title-wrap"><button type="button" id="supBackBtn" class="sup-icon-btn hidden" onclick="supGoBack()">←</button><strong id="supHeaderTitle">Поддержка</strong></div><div class="sup-win-btns"><button type="button" id="supCloseTicketBtn" class="sup-end-btn hidden" onclick="askCloseTicket()">Завершить чат</button><button type="button" class="sup-icon-btn" onclick="minimizeSupportWidget()">—</button><button type="button" class="sup-icon-btn" onclick="hideSupportWidget()">✕</button></div></div><div id="supConfirmBar" class="sup-confirm hidden"><span>Вы уверены что хотите завершить чат?</span><div class="sup-confirm-btns"><button type="button" class="sup-yes-btn" onclick="confirmCloseTicket()">Да</button><button type="button" class="sup-no-btn" onclick="cancelCloseTicket()">Нет</button></div></div><div id="supUserSelect" class="sup-body hidden"><div class="sup-hint">Выберите тип обращения:</div><button type="button" class="sup-choice-btn" onclick="startUserTicket('bug')"><span>Сообщить о ошибке, баге и т.д</span></button><button type="button" class="sup-choice-btn" onclick="startUserTicket('idea')"><span>Предложить улучшение для казино</span></button></div><div id="supAdminCats" class="sup-body hidden"><div class="sup-hint">Активные обращения игроков:</div><button type="button" class="sup-choice-btn" onclick="openAdminCategory('bug')"><span>Баги, ошибки и т.д</span><span id="cntBug" class="sup-cat-cnt">0</span></button><button type="button" class="sup-choice-btn" onclick="openAdminCategory('idea')"><span>Предложения</span><span id="cntIdea" class="sup-cat-cnt">0</span></button></div><div id="supAdminList" class="sup-body sup-scroll hidden"></div><div id="supChatView" class="sup-chat-wrap hidden"><div id="supMessagesBox" class="sup-messages"></div><form class="sup-input-row" onsubmit="sendSupportMsg(event)"><input type="text" id="supMsgInput" placeholder="Написать сообщение..." autocomplete="off" /><button type="submit" class="sup-send-btn">➤</button></form></div></div>
   <div id="toast" class="toast hidden"></div>
-  <script src="art.js?v=61"></script><script src="crash.js?v=61"></script><script src="plinko.js?v=61"></script><script src="wheel.js?v=61"></script><script src="games.js?v=61"></script><script src="rating.js?v=61"></script><script src="support.js?v=61"></script><script src="app.js?v=61"></script>
+  <script src="art.js?v=63"></script><script src="crash.js?v=63"></script><script src="plinko.js?v=63"></script><script src="wheel.js?v=63"></script><script src="games.js?v=63"></script><script src="rating.js?v=63"></script><script src="support.js?v=63"></script><script src="app.js?v=63"></script>
   <script>setTimeout(function(){var s=document.getElementById('splashScreen'),a=document.getElementById('app');if(s)s.style.display='none';if(a)a.classList.remove('hidden');},1200);</script>
 </body>
 </html>

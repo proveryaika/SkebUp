@@ -332,3 +332,137 @@ async function submitWithdrawStars() {
   }
   if (btn) btn.disabled = false;
 }
+
+
+let tonAutoTimer = null;
+
+function stopTonAutoWatch() {
+  if (tonAutoTimer) { clearInterval(tonAutoTimer); tonAutoTimer = null; }
+}
+
+function startTonAutoWatch() {
+  stopTonAutoWatch();
+  tonAutoTimer = setInterval(() => {
+    const modal = document.getElementById('depositModal');
+    const pane = document.getElementById('depCryptoPane');
+    if (modal && !modal.classList.contains('hidden') && pane && !pane.classList.contains('hidden')) {
+      verifyTonPayment(true);
+    } else {
+      stopTonAutoWatch();
+    }
+  }, 7000);
+}
+
+async function payWithStars() {
+  const stars = Math.floor(Number(document.getElementById('depStarsInput').value));
+  if (!stars || stars < 1) return showToast('Введи количество звёзд');
+  const btn = document.getElementById('payStarsBtn');
+  if (btn) btn.disabled = true;
+
+  try {
+    const res = await fetch(BOT_FN_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'create_stars_invoice', tg_id: tgUser.id, stars })
+    });
+    const j = await res.json();
+    if (j && j.url && tg?.openInvoice) {
+      tg.openInvoice(j.url, async (st) => {
+        if (st === 'paid') {
+          showToast('Оплачено! Зачисляем ' + stars + ' ⭐...');
+          for (let i = 0; i < 6; i++) {
+            await new Promise(r => setTimeout(r, 1200));
+            const { data: u } = await sb.from('users').select('*').eq('tg_id', tgUser.id).maybeSingle();
+            if (u && Number(u.balance) > Number(currentBalance)) {
+              updateUserStatsUI(u);
+              break;
+            }
+          }
+          closeWalletModals();
+        }
+      });
+      if (btn) btn.disabled = false;
+      return;
+    }
+  } catch (e) {}
+
+  closeWalletModals();
+  showToast('Нажми «Старт» в боте для мгновенной оплаты ' + stars + ' ⭐');
+  if (tg?.openTelegramLink) tg.openTelegramLink('https://' + 't.me/skebup_bot?start=pay_' + stars);
+  if (btn) btn.disabled = false;
+}
+
+async function fetchIncomingTonTxs() {
+  // 1. Основной быстрый источник (tonapi.io)
+  try {
+    const r1 = await fetch('https://' + 'tonapi.io/v2/blockchain/accounts/' + TON_WALLET + '/transactions?limit=15');
+    if (r1.ok) {
+      const j1 = await r1.json();
+      if (Array.isArray(j1.transactions)) {
+        return j1.transactions.map(tx => ({
+          hash: String(tx.hash || ''),
+          ton: Number(tx.in_msg?.value || 0) / 1e9,
+          comment: String(tx.in_msg?.decoded_body?.text || tx.in_msg?.message || '')
+        }));
+      }
+    }
+  } catch (e) {}
+
+  // 2. Резервный источник (toncenter.com)
+  try {
+    const r2 = await fetch('https://' + 'https://toncenter.com' + TON_WALLET + '&limit=15');
+    if (r2.ok) {
+      const j2 = await r2.json();
+      if (Array.isArray(j2.result)) {
+        return j2.result.map(tx => ({
+          hash: String(tx.transaction_id?.hash || ''),
+          ton: Number(tx.in_msg?.value || 0) / 1e9,
+          comment: String(tx.in_msg?.message || '')
+        }));
+      }
+    }
+  } catch (e) {}
+
+  return null;
+}
+
+async function verifyTonPayment(silent = false) {
+  const stars = Math.floor(Number(document.getElementById('depCryptoStarsInput').value));
+  const tonNeed = parseFloat(document.getElementById('cryptoTonNeed').textContent) || 0;
+  if (!stars || tonNeed <= 0) return;
+
+  const btn = document.getElementById('checkTonBtn');
+  if (!silent && btn) { btn.disabled = true; btn.textContent = 'Проверяем блокчейн...'; }
+
+  const txs = await fetchIncomingTonTxs();
+  if (!txs) {
+    if (!silent) showToast('Сеть TON перегружена, авто-проверка продолжается...');
+    if (!silent && btn) { btn.disabled = false; btn.textContent = 'Я оплатил • Проверить'; }
+    return;
+  }
+
+  let credited = false;
+  for (const tx of txs) {
+    if (tx.hash && tx.ton >= tonNeed * 0.97 && tx.comment.includes('skeb_' + tgUser.id)) {
+      const { data: c } = await sb.rpc('credit_deposit', {
+        p_tg_id: tgUser.id,
+        p_stars: stars,
+        p_tx_hash: tx.hash,
+        p_ton: tx.ton
+      });
+      if (c && c.user) {
+        updateUserStatsUI(c.user);
+        stopTonAutoWatch();
+        closeWalletModals();
+        showToast('Оплата TON подтверждена! +' + stars + ' ⭐ на баланс');
+        credited = true;
+        break;
+      }
+    }
+  }
+
+  if (!credited && !silent) {
+    showToast('Перевод пока идёт по сети. Авто-проверка зачислит ⭐ сама!');
+  }
+  if (!silent && btn) { btn.disabled = false; btn.textContent = 'Я оплатил • Проверить'; }
+}
