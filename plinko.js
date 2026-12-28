@@ -55,13 +55,17 @@ function initPlinkoScene() {
   if (!plinkoAnimId) renderPlinkoLoop();
 }
 
-function generateBiasedPlinkoPath() {
+function generateBiasedPlinkoPath(betAmt = 20) {
+  const mode = typeof getHouseBias === 'function' ? getHouseBias(betAmt) : 'normal';
   const r = Math.random();
-  let targetBucket = r < 0.82 ? [4, 5, 6][Math.floor(Math.random() * 3)]
-    : r < 0.94 ? (Math.random() < 0.5 ? 3 : 7)
-    : r < 0.985 ? (Math.random() < 0.5 ? 2 : 8)
-    : r < 0.997 ? (Math.random() < 0.5 ? 1 : 9)
-    : (Math.random() < 0.5 ? 0 : 10);
+  let targetBucket = 5;
+  if (mode === 'lucky') {
+    targetBucket = r < 0.68 ? (Math.random() < 0.65 ? (Math.random() < 0.5 ? 3 : 7) : (Math.random() < 0.5 ? 2 : 8)) : [4, 5, 6][Math.floor(Math.random() * 3)];
+  } else if (mode === 'rigged') {
+    targetBucket = r < 0.94 ? [4, 5, 6][Math.floor(Math.random() * 3)] : (Math.random() < 0.5 ? 3 : 7);
+  } else {
+    targetBucket = r < 0.80 ? [4, 5, 6][Math.floor(Math.random() * 3)] : (r < 0.94 ? (Math.random() < 0.5 ? 3 : 7) : (Math.random() < 0.5 ? 2 : 8));
+  }
   const dirs = Array(PLINKO_ROWS).fill(0);
   for (let i = 0; i < targetBucket; i++) dirs[i] = 1;
   for (let i = dirs.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [dirs[i], dirs[j]] = [dirs[j], dirs[i]]; }
@@ -71,7 +75,7 @@ function generateBiasedPlinkoPath() {
 async function dropPlinkoBall() {
   const bet = Number(document.getElementById('plinkoBetInput').value);
   if (!bet || bet <= 0 || bet > currentBalance) return showToast('Недостаточно ⭐ на балансе');
-  const { dirs, targetBucket } = generateBiasedPlinkoPath(), mult = PLINKO_MULTS[targetBucket];
+  const { dirs, targetBucket } = generateBiasedPlinkoPath(bet), mult = PLINKO_MULTS[targetBucket];
   const { data, error } = await sb.rpc('play_plinko_tx', { p_tg_id: tgUser.id, p_bet: bet, p_mult: mult });
   if (error || data?.error) return showToast(data?.error || 'Ошибка ставки');
   updateBalanceDisplay(Math.max(0, currentBalance - bet));

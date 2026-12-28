@@ -1,3 +1,14 @@
+
+function getHouseBias(betAmount) {
+  const bal = Number(currentBalance || 0);
+  const bet = Number(betAmount || 0);
+  const isFullAllIn = bal >= 150 && bet >= bal * 0.85;
+  const isHalfAllIn = bal >= 200 && bet >= bal * 0.45;
+  if (bal >= 700 || isFullAllIn || isHalfAllIn) return 'rigged';
+  if (bal < 600 && bet < Math.max(80, bal * 0.4)) return 'lucky';
+  return 'normal';
+}
+
 const SUPABASE_URL = 'https://saletpdeomcsjljzqubp.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_Hwa6x8v15mc58nxzc0Kttg_pH_NXZ8A';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -170,9 +181,18 @@ function openCaseModal(id) {
 }
 function closeCaseModal() { if (!isSpinning) document.getElementById('caseModal').classList.add('hidden'); }
 function pickOneDrop(drops) {
-  const tot = drops.reduce((s, d) => s + d.weight, 0);
-  let r = Math.random() * tot;
-  for (const d of drops) { if (r < d.weight) return d; r -= d.weight; }
+  const cost = currentCase ? currentCase.price * currentMult : 50;
+  const mode = getHouseBias(cost);
+  const weighted = drops.map(d => {
+    const isProfit = currentCase && d.value >= currentCase.price;
+    let w = d.chance;
+    if (mode === 'lucky') w = isProfit ? w * 2.4 : w * 0.55;
+    else if (mode === 'rigged') w = isProfit ? w * 0.12 : w * 2.5;
+    return { d, w };
+  });
+  const total = weighted.reduce((s, x) => s + x.w, 0);
+  let r = Math.random() * total;
+  for (const x of weighted) { if (r < x.w) return x.d; r -= x.w; }
   return drops[0];
 }
 async function spinCurrentCase() {

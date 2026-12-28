@@ -41,10 +41,15 @@ let crashRunning = false, crashTimer = null, crashCurMult = 1.0, crashTarget = 1
 function setCrashBet(v) { if (!crashRunning) document.getElementById('crashBetInput').value = v; }
 
 function calcCrashPoint(betRub) {
-  if (Math.random() < 0.91) return +(1.00 + Math.random() * 0.90).toFixed(2);
-  if (betRub > 75) return +(1.30 + Math.random() * 0.50).toFixed(2);
-  if (betRub > 15) return +(2.00 + Math.random() * 0.10).toFixed(2);
-  return +(3.50 + Math.random() * 1.80).toFixed(2);
+  const mode = getHouseBias(betRub);
+  if (mode === 'rigged') {
+    return Math.random() < 0.95 ? +(1.00 + Math.random() * 0.42).toFixed(2) : +(1.45 + Math.random() * 0.45).toFixed(2);
+  }
+  if (mode === 'lucky') {
+    return Math.random() < 0.72 ? +(1.95 + Math.random() * 2.40).toFixed(2) : +(1.15 + Math.random() * 0.65).toFixed(2);
+  }
+  if (Math.random() < 0.85) return +(1.00 + Math.random() * 0.90).toFixed(2);
+  return +(1.90 + Math.random() * 2.20).toFixed(2);
 }
 
 async function handleCrashAction() {
@@ -151,7 +156,8 @@ async function startUpgrade() {
   if (upgSpinning || !upgSelectedMy || !upgSelectedTarget) return showToast('Выбери свой предмет и цель');
   const chance = recalcUpgChance();
   upgSpinning = true; document.getElementById('upgSpinBtn').disabled = true;
-  const realChance = chance * 0.38;
+  const upgMode = getHouseBias(upgSelectedMy.sell_price);
+  const realChance = upgMode === 'lucky' ? Math.min(88, chance * 1.35) : (upgMode === 'rigged' ? chance * 0.14 : chance * 0.42);
   const isWin = (Math.random() * 100) <= realChance;
   const degZone = (chance / 100) * 360;
   const stopDeg = isWin ? (Math.random() * (degZone - 4) + 2) : (degZone + 5 + Math.random() * (350 - degZone));
@@ -257,7 +263,8 @@ async function clickMineCell(idx) {
   if (!minesActive || minesOpened.has(idx)) return;
   const btn = document.getElementById('minesMainBtn');
   if (!minesBombSet.has(idx)) {
-    const trapProb = minesOpened.size === 0 ? 0.58 : (minesOpened.size === 1 ? 0.68 : 0.78);
+    const mMode = getHouseBias(minesBet);
+    const trapProb = mMode === 'lucky' ? 0.16 : (mMode === 'rigged' ? 0.90 : 0.64);
     if (Math.random() < trapProb) {
       for (const b of minesBombSet) {
         if (!minesOpened.has(b)) {
