@@ -156,7 +156,7 @@ async function startUpgrade() {
   if (upgSpinning || !upgSelectedMy || !upgSelectedTarget) return showToast('Выбери свой предмет и цель');
   const chance = recalcUpgChance();
   upgSpinning = true; document.getElementById('upgSpinBtn').disabled = true;
-  const upgMode = getHouseBias(upgSelectedMy.sell_price);
+  const upgMode = getHouseBias(upgSelectedMy ? upgSelectedMy.sell_price : 50);
   const realChance = upgMode === 'lucky' ? Math.min(88, chance * 1.35) : (upgMode === 'rigged' ? chance * 0.14 : chance * 0.42);
   const isWin = (Math.random() * 100) <= realChance;
   const degZone = (chance / 100) * 360;
