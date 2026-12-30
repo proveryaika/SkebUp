@@ -1,20 +1,34 @@
-let gramPriceUsd = 0.0045;
+const GRAM_MASTER = 'EQC47093oX5Xhb0xuk2lCr2RhS8rj-vul61u4W2UH5ORmG_O';
+let gramPriceUsd = 0.0085; // стартовый курс до загрузки живого с биржи
 let gramAutoTimer = null;
 
 async function fetchGramRate() {
+  // 1. Пробуем получить живой курс GRAM с DEX STON.fi
   try {
-    const r = await fetch('https://' + 'tonapi.io/v2/rates?tokens=GRAM&currencies=usd');
-    if (r.ok) {
-      const j = await r.json();
-      const p = Number(j?.rates?.GRAM?.prices?.USD || 0);
-      if (p > 0) gramPriceUsd = p;
+    const r1 = await fetch('https://' + 'api.ston.fi/v1/assets/' + GRAM_MASTER);
+    if (r1.ok) {
+      const j1 = await r1.json();
+      const p1 = Number(j1?.asset?.dex_price_usd || j1?.asset?.third_party_price_usd || 0);
+      if (p1 > 0) { gramPriceUsd = p1; return; }
+    }
+  } catch (e) {}
+
+  // 2. Резервный запрос по мастер-адресу в TonAPI
+  try {
+    const r2 = await fetch('https://' + 'tonapi.io/v2/rates?tokens=' + GRAM_MASTER + '&currencies=usd');
+    if (r2.ok) {
+      const j2 = await r2.json();
+      const p2 = Number(j2?.rates?.[GRAM_MASTER]?.prices?.USD || 0);
+      if (p2 > 0) { gramPriceUsd = p2; return; }
     }
   } catch (e) {}
 }
 
 function recalcCryptoTon() {
   const stars = Math.max(0, Number(document.getElementById('depCryptoStarsInput')?.value || 0));
-  const gramNeed = gramPriceUsd > 0 ? ((stars * 0.015) / gramPriceUsd) : (stars * 3.33);
+  // 1 звезда Telegram = $0.015
+  const usdNeed = stars * 0.015;
+  const gramNeed = gramPriceUsd > 0 ? (usdNeed / gramPriceUsd) : (stars * 1.76);
   const el = document.getElementById('cryptoTonNeed');
   if (el) el.textContent = gramNeed.toFixed(2) + ' GRAM';
 }
